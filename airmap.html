@@ -10,10 +10,9 @@
  --ground:#05070a;--card:#0b1019;--inkSoft:#161e29;--line:#1b2431;--edge:#2a3545;
  --ink:#e8edf3;--sub:#8b94a1;--gold:#ffc53d;--goldLine:#7a5c12;
  --t2:#00efd4;--t1:#ff4d7d;
- --paper:#f3ecdd;--paper2:#fbf6ea;--pink:#f7e6e9;--pline:#2b2a26;
+ --plan:#0b1019;--planL:#2a3545;
  --cut:10px;
  --mono:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Heiti TC",sans-serif;
- --hand:"HanziPen TC","Hannotate TC","HanziPen SC","Klee One","jf-openhuninn-1.1","DFKai-SB","標楷體","KaiTi",cursive;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -49,12 +48,17 @@ section{margin:16px 0 0}
 .note{color:var(--sub);font-size:11.5px;line-height:1.7;border-left:1px solid var(--edge);padding-left:9px;margin:9px 0 0}
 
 /* ── 手繪紙張 ── */
-.sheet{background:var(--paper);border:1px solid #cdbf9e;padding:0;overflow:hidden;position:relative}
-.sheet::after{content:"";position:absolute;inset:0;pointer-events:none;
- background:repeating-linear-gradient(0deg,rgba(0,0,0,.016) 0 1px,transparent 1px 3px)}
+.sheet{background:var(--plan);border:1px solid var(--edge);padding:0;overflow:hidden}
 .scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .scroll svg{display:block}
-.scroll svg text{font-family:var(--hand)}
+.scroll svg text{font-family:var(--mono)}
+.fsel{display:flex;gap:5px;margin:0 0 8px;overflow-x:auto;scrollbar-width:none}
+.fsel::-webkit-scrollbar{display:none}
+.fsel button{flex:0 0 auto;min-width:52px;min-height:40px;padding:6px 10px;border:1px solid var(--edge);
+ background:var(--card);color:var(--sub);font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.04em}
+.fsel button.on{background:var(--inkSoft);color:var(--gold);border-color:var(--goldLine)}
+.fsel button b{display:block;font-size:9.5px;font-weight:600;color:var(--sub);letter-spacing:0}
+.fsel button.on b{color:#c7a955}
 .fitbar{display:flex;gap:6px;align-items:center;margin:0 0 7px}
 .fitbar button{min-height:34px;padding:5px 12px;border:1px solid var(--edge);background:var(--card);
  color:var(--sub);font-family:var(--mono);font-size:12px;font-weight:700}
@@ -132,55 +136,6 @@ footer{margin:26px 0 0;color:var(--sub);font-size:11px;line-height:1.8;border-to
 /* ═══════════ 資料 ═══════════ */
 
 /* 平面圖：照公司平面圖的方位。gates 由左到右。 */
-var MAP={
- t2:{key:"t2",name:"第二航廈",col:"#2f8f80",
-  top:{tag:"D",gates:["D10","D9","D8","D7","D6","D5","D4","D3","D2","D1"],side:"北側 · 采盟"},
-  bot:{tag:"C",gates:["C10","C9","C8","C7","C6","C5","C4","C3","C2","C1"],side:"南側 · 昇恆昌"},
-  strip:{at:"D6",label:"精 品 長 廊"},
-  ext:{label:"三航 北廊廳","sub":"D11–D18"},
-  pins:[
-   /* 公司據點（來自公司平面圖） */
-   ["t","D9","員工餐廳","us"],["t","D8","SD 辦公室","us"],
-   ["t","D5","4 樓美食街","us"],["t","D5","GUCCI 櫃","us"],["t","D4","SF 辦公室","us"],
-   ["b","C7","客服櫃台","us"],["b","C3","C3 街口食趣 美食街","us"],
-   /* D 側（北・采盟） */
-   ["t","D1","采盟中央綜合美妝","buy"],["t","D3","時尚精品配件 D1–D5","buy"],
-   ["t","D5","Jo Malone London","buy"],["t","D5","采盟服務台／提貨","buy"],
-   ["t","D7","運動潮流 D6–D8","buy"],["t","D8","台灣特色食品特產館","buy"],
-   ["t","D6","菸酒雪茄專賣館","buy"],
-   ["t","D2","桃花源圖書館","fac"],["t","D3","電競體驗區","fac"],["t","D2","按摩椅","fac"],
-   ["t","D1","哺乳室","fac"],["t","D5","電車（往入境）","fac"],
-   ["t","D3","D3 Bar","eat"],["t","D7","D7 Bar","eat"],
-   /* C 側（南・昇恆昌） */
-   ["b","C2","昇恆昌精品街 C1–C6","buy"],["b","C4","旗艦美妝香氛","buy"],
-   ["b","C3","Hello Kitty Sanrio","buy"],["b","C8","台灣好滋味 C7–C8","buy"],
-   ["b","C2","菸酒尊榮旗艦店","buy"],["b","C1","昇恆昌預購提貨","buy"],
-   ["b","C3","林聰明沙鍋魚頭","eat"],["b","C7","智能點餐機","eat"],
-   ["b","C5","森林樂園／哺乳室","fac"],["b","C6","平躺躺椅","fac"],
-   ["b","C5","飛閱候機室","fac"],["b","C10","按摩椅・春池琉璃","fac"],
-   ["b","C6","電車（往入境）","fac"]
-  ]},
- t1:{key:"t1",name:"第一航廈",col:"#8a5a2b",
-  top:{tag:"A",gates:["A9","A8","A7","A6","A5","A4","A3"],side:"北側"},
-  bot:{tag:"B",gates:["B9","B8","B7","B6","B5","B4","B3"],side:"南側"},
-  strip:{at:"A8",label:"證 照 查 驗 台"},
-  pins:[
-   ["t","A9","YP 香化","us"],["b","B8","YQ 香化","us"],
-   ["t","A7","餐廳 BISTRO.D","us"],["b","B6","餐廳 BISTRO.D","us"],
-   ["t","A6","北區教室（樂高店對面）","us"],["t","A5","北區辦公室（教室隔壁）","us"],
-   ["b","B5","B5 教室","us"],["b","B7","南區大教室／小教室","us"],
-   ["b","B4","南區辦公室・會議室 A/B","us"],
-   ["t","A7","昇恆昌美妝香氛大道","buy"],["t","A6","Jo Malone（A6 對面）","buy"],
-   ["t","A5","珠寶腕錶世界","buy"],["t","A4","Powerport 3C","buy"],
-   ["t","A8","國際頂級精品","buy"],["t","A6","昇恆昌提貨處","buy"],
-   ["b","B5","昇恆昌提貨處","buy"],["b","B7","台灣好滋味","buy"],
-   ["b","B6","菸酒專賣","buy"],["t","A7","菸酒專賣","buy"],
-   ["t","A7","Yo Kai 拉麵販賣機","eat"],["b","B4","龜記／Hómee／漢堡王","eat"],
-   ["t","A7","電車（往入境）","fac"],["b","B6","電車（往入境）","fac"],
-   ["t","A3","史博館文創","buy"]
-  ]}
-};
-
 /* 動線 */
 var FLOW={
  t2:[
@@ -396,207 +351,243 @@ var KN={eat:"吃",buy:"買",fac:"設施",us:"我們"};
 var PC={us:["#ffe09a","#8a6a10","#3a2c04"],buy:["#f9d8e2","#a4435f","#5a1f30"],
         eat:["#fde0c4","#a8601f","#5c3210"],fac:["#d4e6f8","#2f5d8f","#16314d"]};
 
-/* ═══════════ 平面圖 ═══════════ */
+/* ═══════════ 樓層平面圖 ═══════════ */
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function tw(s){var w=0;for(var i=0;i<s.length;i++){w+=s.charCodeAt(i)>255?10.6:5.9;}return w;}
+function twf(s,sz){var w=0;for(var i=0;i<s.length;i++){w+=s.charCodeAt(i)>255?sz:sz*0.56;}return w;}
+function fitT(t,maxw,sz,min){var z=sz;
+ while(z>min&&twf(t,z)>maxw)z-=0.5;
+ if(twf(t,z)>maxw){while(t.length>1&&twf(t+"…",z)>maxw)t=t.slice(0,-1);t+="…";}
+ return [t,z];}
 
-function termSVG(M){
- var P=76,L=30,n=Math.max(M.top.gates.length,M.bot.gates.length);
- var extW=M.ext?130:0, W=L*2+n*P+extW;
- var HDR=38, SH=25, yGT=HDR+26, yRT=HDR+52;
- var gx={},i;
- for(i=0;i<M.top.gates.length;i++)gx[M.top.gates[i]]=L+P*i+P/2+extW;
- for(i=0;i<M.bot.gates.length;i++)gx[M.bot.gates[i]]=L+P*i+P/2+extW;
+/* 版面格線（每一層都一樣，方便上下層對照） */
+var GW=1000,GH=680,GN=36,GS=622;
+var PNB=[50,74,900,120],CTB=[50,206,900,276],PSB=[50,494,900,120];
+var R1=212,R2=266,R3=320,R4=374,R5=428,RH=48;
+function F(y,t,u,k){return [56,y,888,RH,t,u,k];}
+function Ha(y,t,u,k){return [56,y,416,RH,t,u,k];}
+function Hb(y,t,u,k){return [528,y,416,RH,t,u,k];}
+function Ta(y,t,u,k){return [56,y,284,RH,t,u,k];}
+function Tb(y,t,u,k){return [358,y,284,RH,t,u,k];}
+function Tc(y,t,u,k){return [660,y,284,RH,t,u,k];}
+function PNf(t,u,k){return [56,80,888,108,t,u,k];}
+function PSf(t,u,k){return [56,500,888,108,t,u,k];}
+function PNa(x,w,t,u,k){return [x,80,w,52,t,u,k];}
+function PNb(x,w,t,u,k){return [x,136,w,52,t,u,k];}
+function PSa(x,w,t,u,k){return [x,500,w,52,t,u,k];}
+function PSb(x,w,t,u,k){return [x,556,w,52,t,u,k];}
 
- /* 標籤排版：同一層放不下就往下／往上疊一層 */
- function pack(list){
-  var sh=[],out=[];
-  list.forEach(function(p){
-   var x=gx[p[1]];if(x==null)return;
-   var w=tw(p[2])+16, cx=Math.max(extW+8,Math.min(x-14,W-10-w)), k=0;
-   for(;;k++){
-    if(!sh[k])sh[k]=[];
-    var free=sh[k].every(function(o){return cx+w+7<=o.x||cx>=o.x+o.w+7;});
-    if(free){sh[k].push({x:cx,w:w});break;}
-   }
-   out.push({px:x,x:cx,w:w,k:k,t:p[2],c:p[3]});
-  });
-  return {out:out,n:sh.length};
- }
- var T=pack(M.pins.filter(function(p){return p[0]==="t";}));
- var B=pack(M.pins.filter(function(p){return p[0]==="b";}));
-
- var hallH=Math.max(210, 24+T.n*SH+34+B.n*SH+24);
- var yRB=yRT+hallH, yGB=yRB+26, H=yGB+32;
- var topBase=yRT+24, botBase=yRB-43;
-
- var shapes="",texts="";
- function chip(o,base,dir){
-  var y=base+dir*(o.k*SH), c=PC[o.c]||PC.fac;
-  var lx=Math.max(o.x+9,Math.min(o.px,o.x+o.w-9));
-  shapes+='<path d="M'+o.px+' '+(dir>0?yRT+6:yRB-6)+' L'+o.px+' '+(y+9)+' L'+lx+' '+(y+9)+'" stroke="'+c[1]+'" stroke-width="1.3" fill="none" opacity=".8"/>';
-  shapes+='<circle cx="'+o.px+'" cy="'+(dir>0?yRT+6:yRB-6)+'" r="2.8" fill="'+c[1]+'"/>';
-  shapes+='<rect x="'+o.x+'" y="'+(y-1)+'" width="'+o.w+'" height="19" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="1.3"/>';
-  texts+='<text x="'+(o.x+o.w/2)+'" y="'+(y+12.6)+'" text-anchor="middle" font-size="11.5" fill="'+c[2]+'">'+esc(o.t)+'</text>';
- }
-
- /* 標題帶 */
- shapes+='<rect x="0" y="0" width="'+W+'" height="'+(HDR-6)+'" fill="#ece3cf"/>';
- shapes+='<rect x="14" y="4" width="118" height="'+(HDR-14)+'" fill="#2f2f2f"/>';
- texts+='<text x="73" y="'+(HDR-11)+'" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">'+esc(M.name)+'</text>';
- texts+='<text x="146" y="'+(HDR-11)+'" font-size="12.5" fill="#6b5e46">▲ 上排 '+M.top.tag+'＝'+esc(M.top.side)+'　　▼ 下排 '+M.bot.tag+'＝'+esc(M.bot.side)+'</text>';
-
- /* 航廈本體 */
- shapes+='<rect x="'+(extW+14)+'" y="'+yRT+'" width="'+(W-extW-28)+'" height="'+hallH+'" fill="#f7e8ea" stroke="'+M.col+'" stroke-width="2"/>';
- /* 走道 */
- [[yRT,-9],[yRB,9]].forEach(function(a){
-  shapes+='<line x1="6" y1="'+a[0]+'" x2="'+(W-6)+'" y2="'+a[0]+'" stroke="#4a4136" stroke-width="2.4" stroke-dasharray="17 11"/>';
-  shapes+='<line x1="6" y1="'+(a[0]+a[1])+'" x2="'+(W-6)+'" y2="'+(a[0]+a[1])+'" stroke="#4a4136" stroke-width="2.4" stroke-dasharray="17 11"/>';});
- /* 中央長廊 */
- if(M.strip&&gx[M.strip.at]!=null){
-  var sx=gx[M.strip.at]+P/2-17;
-  shapes+='<rect x="'+sx+'" y="'+(yRT+6)+'" width="34" height="'+(hallH-12)+'" fill="#efe3cf" stroke="#9d8a68" stroke-width="1.4"/>';
-  texts+='<text x="'+(sx+17)+'" y="'+(yRT+hallH/2)+'" text-anchor="middle" font-size="12.5" fill="#5c4f36" writing-mode="vertical-rl" letter-spacing="3">'+esc(M.strip.label)+'</text>';
- }
- /* 登機門 */
- function gates(arr,y,fill){arr.forEach(function(g){var x=gx[g];
-  shapes+='<circle cx="'+x+'" cy="'+y+'" r="17" fill="'+fill+'" stroke="#3b3b3b" stroke-width="1.5"/>';
-  texts+='<text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d1d1d">'+g+'</text>';});}
- gates(M.top.gates,yGT,M.key==="t2"?"#c3cbd2":"#cfe3a8");
- gates(M.bot.gates,yGB,M.key==="t2"?"#c3cbd2":"#cfe3a8");
- /* 三航北廊廳 */
- if(M.ext){
-  var eh=Math.min(156,hallH-30), ey=yRT+(hallH-eh)/2;
-  shapes+='<rect x="12" y="'+ey+'" width="108" height="'+eh+'" fill="#e6efe4" stroke="#4e7a52" stroke-width="2"/>';
-  shapes+='<path d="M120 '+(ey+eh/2)+' L'+(extW+14)+' '+(ey+eh/2)+'" stroke="#4e7a52" stroke-width="2" stroke-dasharray="7 6"/>';
-  texts+='<text x="66" y="'+(ey+30)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#2d4f31">'+esc(M.ext.label)+'</text>';
-  texts+='<text x="66" y="'+(ey+52)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#2d4f31">'+esc(M.ext.sub)+'</text>';
-  texts+='<text x="66" y="'+(ey+82)+'" text-anchor="middle" font-size="11" fill="#4a6b4d">從 D10 往前走</text>';
-  texts+='<text x="66" y="'+(ey+99)+'" text-anchor="middle" font-size="11" fill="#4a6b4d">報到安檢入境</text>';
-  texts+='<text x="66" y="'+(ey+116)+'" text-anchor="middle" font-size="11" fill="#4a6b4d">都還在二航</text>';
- }
- T.out.forEach(function(o){chip(o,topBase,1);});
- B.out.forEach(function(o){chip(o,botBase,-1);});
-
- return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img">'+
-  '<defs><filter id="rg'+M.key+'" x="-6%" y="-6%" width="112%" height="112%">'+
-  '<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="'+(M.key==="t2"?7:19)+'" result="n"/>'+
-  '<feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>'+
-  '</filter></defs>'+
-  '<rect width="'+W+'" height="'+H+'" fill="#f3ecdd"/>'+
-  '<g filter="url(#rg'+M.key+')">'+shapes+'</g><g>'+texts+'</g></svg>';
-}
-
-
-
-/* ═══════════ 入境層平面（行李提領那層） ═══════════ */
-var ARR={
- t2:{key:"t2",name:"第二航廈 · 入境",col:"#2f8f80",
-  rows:[["D","北側 · 采盟",["D10","D9","D8","D7","D6","D5","D4","D3","D2","D1"]],
-        ["C","南側 · 昇恆昌（我們）",["C10","C9","C8","C7","C6","C5","C4","C3","C2","C1"]]],
-  tram:"下機後走空橋或搭管制區電車　電車：C 區在 C6 附近、D 區在 D5 附近",
-  pass:"2F 入境通道 → 證照查驗",
-  north:["北側（D 側）","采盟 入境商品服務中心"],
-  south:["南側（C 側）★ 我們的店","昇恆昌 入境免稅菸酒 ／ 提貨"],
-  bank:"臺灣銀行 24 小時外幣兌換 · 海關前",
-  hall:[["兆豐銀行外幣兌換","24 小時"],["電信櫃台",""],["行李寄存","24 小時"],
-        ["旅客服務台","05:30–24:00"],["計程車","26 號門對面"],["租車櫃台","接機大廳北側"],
-        ["國光客運","07:30–22:20"],["機捷 A13","再往下到 B2"]],
-  note:"三航北廊廳 D11–D18 下機的旅客，入境一樣在二航廈辦。"},
- t1:{key:"t1",name:"第一航廈 · 入境",col:"#8a5a2b",
-  rows:[["A","北側",["A9","A8","A7","A6","A5","A4","A3"]],
-        ["B","南側",["B9","B8","B7","B6","B5","B4","B3"]]],
-  tram:"下機後走空橋或搭管制區電車　電車：A 區在 A7 附近、B 區在 B6 附近",
-  pass:"2F 入境通道 → 證照查驗",
-  north:null,
-  south:["入境管制區 · 行李轉盤前","昇恆昌 入境免稅菸酒 ／ 提貨"],
-  bank:"臺灣銀行 24 小時外幣兌換 · 海關前",
-  hall:[["臺灣銀行／兆豐銀行櫃台",""],["電信櫃台","接機大廳"],["行李寄存",""],
-        ["旅客服務台","07:00–23:30"],["計程車","西側 12 號門"],["租車櫃台","接機大廳南北側"],
-        ["國光客運","B1 · 24 小時"],["機捷 A12","再往下到 B1"]],
-  note:"一航廈的管制區免稅全區都是昇恆昌。"}
+var FP={
+ t2:{name:"第二航廈",tagN:"D",tagS:"C",sideN:"北側 · 采盟",sideS:"南側 · 昇恆昌（我們）",
+  gN:["D10","D9","D8","D7","D6","D5","D4","D3","D2","D1"],
+  gS:["C10","C9","C8","C7","C6","C5","C4","C3","C2","C1"],
+  floors:[
+  {f:"5F",s:"觀景台 · 管制區外",zone:"管制區外",gate:0,z:[
+   PNf("北側 觀景台","免安檢・看得到停機坪","fac"),
+   PSf("南側 觀景台","免安檢","fac"),
+   F(R1,"5F 商場（管制區外）","觀景台周邊文創小物・茶飲咖啡","out"),
+   Ta(R2,"7-ELEVEN","24 小時","buy"),Tb(R2,"全家便利商店","24 小時","buy"),Tc(R2,"康是美","24 小時","buy"),
+   Ta(R3,"金仙滷肉飯","","eat"),Tb(R3,"富山黑拉麵","","eat"),Tc(R3,"誠屋拉麵","","eat"),
+   Ta(R4,"客意比薩．烤雞","","eat"),Tb(R4,"旺德福快餐","","eat"),Tc(R4,"星巴克","","eat"),
+   Ha(R5,"町草休行館（膠囊旅館）","管制區外・24 小時・以小時計","fac"),
+   Hb(R5,"充電座位","南北兩側超商周邊","fac")]},
+  {f:"4F",s:"貴賓室 · 美食街（管制區內）",zone:"管制區內",gate:0,z:[
+   PNf("北側 機場體驗區","免費・06:00–24:00・免刷卡免預約","fac"),
+   PSf("貴賓室區","長榮航空 4 間・中華航空・環亞・東方宇逸（實際位置依航空公司）","fac"),
+   F(R1,"4 樓美食街","過出境證照查驗後，左方手扶梯上樓（公司平面圖的「4 樓美食街」）","us"),
+   Ta(R2,"老董牛肉麵","","eat"),Tb(R2,"林東芳牛肉麵","","eat"),Tc(R2,"雙月","","eat"),
+   Ta(R3,"萬芳冰室","","eat"),Tb(R3,"吉豚屋","","eat"),Tc(R3,"KiKi 麵","","eat"),
+   Ta(R4,"興波咖啡","","eat"),Tb(R4,"春水堂","","eat"),Tc(R4,"Godiva Café","","eat"),
+   Ta(R5,"麥當勞・摩斯・漢堡王","","eat"),Tb(R5,"吳姳麵館・咖博館・豆豆里","","eat"),
+   Tc(R5,"采盟免稅商店－小南門","","buy")]},
+  {f:"3F",s:"出境報到 · 管制區免稅",zone:"陸側→管制區",gate:1,z:[
+   PNa(56,284,"D10–D7　采盟","台灣特色食品特產館 D7–D9・運動潮流 D6–D8","buy"),
+   PNa(358,284,"D6–D4　采盟","菸酒雪茄專賣館・Jo Malone D5・采盟服務台／提貨 D5","buy"),
+   PNa(660,284,"D3–D1　采盟","中央綜合美妝・時尚精品配件 D1–D5","buy"),
+   PNb(56,284,"D7 Bar","","eat"),
+   PNb(358,284,"D3 Bar","","eat"),
+   PNb(660,284,"D3 電競區・D2 桃花源圖書館","按摩椅在 D2（向免稅店拿代幣）・D1 哺乳室","fac"),
+   F(R1,"出境報到大廳　1–26 號櫃台","陸側・管制區外","out"),
+   F(R2,"安檢 → 出境證照查驗","","ctl"),
+   Ha(R3,"臺灣銀行 換匯","05:30–22:20","fac"),
+   Hb(R3,"中央免稅大道","GUCCI 櫃・昇恆昌預購提貨櫃檯","buy"),
+   Ha(R4,"員工餐廳（D9）・SD 辦公室（D8）","感應卡片開門","us"),
+   Hb(R4,"SF 辦公室（D5）・手扶梯上 4 樓美食街","","us"),
+   Ha(R5,"健身房・淋浴間","管制區內・淋浴每次 15 分鐘要自備毛巾","fac"),
+   Hb(R5,"充電","出境大廳北側 1 號櫃、南側 22 號櫃旁","fac"),
+   PSa(56,284,"C10-1 景觀休憩區","按摩椅・春池琉璃體驗池","fac"),
+   PSa(358,284,"C6–C5 候機設施","森林樂園（兒童）・哺乳室・平躺躺椅・C5 飛閱候機室","fac"),
+   PSa(660,284,"C3 街口食趣 美食區","林聰明沙鍋魚頭・智能點餐機在 C7 前","us"),
+   PSb(56,230,"台灣好滋味伴手禮","C7–C8 長廊","buy"),
+   PSb(296,150,"客服櫃台","C7–C6","us"),
+   PSb(456,200,"旗艦美妝香氛","C 區中央大道","buy"),
+   PSb(666,278,"昇恆昌精品街 C1–C6","Hello Kitty C3・菸酒尊榮旗艦店","buy")],
+   strip:[480,320,40,156,"精品長廊"]},
+  {f:"2F",s:"★ 入境 · 行李提領（我們的店在這層）",zone:"管制區內",gate:1,gdim:1,z:[
+   PNf("2F 入境通道（北側 D 區）","從 D 區登機門下來・管制區電車在 D5 附近","ctl"),
+   PSf("2F 入境通道（南側 C 區）","從 C 區登機門下來・管制區電車在 C6 附近","ctl"),
+   F(R1,"證照查驗","","ctl"),
+   Ha(R2,"北側（D 側）采盟","入境商品服務中心","buy"),
+   Hb(R2,"南側（C 側）昇恆昌　★ 我們的店","入境免稅菸酒 ／ 提貨","us"),
+   F(R3,"行李提領區　行李轉盤","","fac"),
+   F(R4,"臺灣銀行 24 小時外幣兌換","海關前","fac"),
+   F(R5,"海　關","出海關後下到 1F 接機大廳","ctl")]},
+  {f:"1F",s:"接機大廳",zone:"管制區外",gate:0,z:[
+   PNf("北側","租車櫃台在接機大廳北側","out"),
+   PSf("南側","誠盟（秘製乾拌麵）在南側入境大廳","eat"),
+   F(R1,"1F 接機大廳","從 2F 海關出來就是這裡","out"),
+   Ta(R2,"兆豐銀行外幣兌換","24 小時","fac"),Tb(R2,"電信櫃台","","fac"),Tc(R2,"行李寄存櫃台","24 小時","fac"),
+   Ta(R3,"觀光署旅客服務台","05:30–24:00","fac"),Tb(R3,"國光客運櫃台","07:30–22:20","fac"),
+   Tc(R3,"計程車","26 號門對面","fac"),
+   Ta(R4,"港苑","","eat"),Tb(R4,"夢咖啡","","eat"),Tc(R4,"淋浴間","1F 抵達區","fac"),
+   F(R5,"陸側　客運巴士候車區 ／ 往 B2 機捷 A13","","out")]},
+  {f:"B2",s:"機捷 A13 · 美食街（管制區外）",zone:"管制區外",gate:0,z:[
+   PNf("機捷 A13 站","到台北車站直達約 39 分鐘","fac"),
+   PSf("銀行分行 ／ 充電座位","充電在麥當勞美食街一帶","fac"),
+   F(R1,"B2 美食街（管制區外）","","out"),
+   Ta(R2,"麥當勞","24 小時","eat"),Tb(R2,"星巴克","","eat"),Tc(R2,"大師兄銷魂麵舖","","eat"),
+   Ta(R3,"義美見學餐廳","","eat"),Tb(R3,"洪祖師擔仔麵","","eat"),Tc(R3,"大河屋","燒肉丼・串燒","eat"),
+   Ta(R4,"蜀羊一碗小羊肉","","eat"),Tb(R4,"小南門","豆花・甜品","eat"),Tc(R4,"日春木瓜牛奶","","eat"),
+   Ta(R5,"COMEBUYTEA・富山黑拉麵","","eat"),Tb(R5,"菘韓館・IMEI tatabear","","eat"),
+   Tc(R5,"皇家傳承牛肉麵","週一～週六","eat")]}
+ ]},
+ t1:{name:"第一航廈",tagN:"A",tagS:"B",sideN:"北側",sideS:"南側",
+  gN:["A9","A8","A7","A6","A5","A4","A3"],
+  gS:["B9","B8","B7","B6","B5","B4","B3"],
+  floors:[
+  {f:"4F",s:"貴賓室",zone:"管制區內",gate:0,z:[
+   PNf("貴賓室","環亞・中華航空・星宇航空・國泰航空","fac"),
+   PSf("—","查到的資料只列出貴賓室，其他 4F 設施未提供","out"),
+   F(R1,"4F 管制區內","","ctl"),
+   F(R3,"環亞貴賓室 D 區","24 小時（資料來源寫法，實際位置以現場為準）","fac")]},
+  {f:"3F",s:"安檢 · 出境管制區（全區昇恆昌）",zone:"陸側→管制區",gate:1,z:[
+   PNa(56,888,"A 區長廊　昇恆昌","Jo Malone（A6 對面）・台灣好滋味・菸酒專賣・Powerport 3C（近 A4／A7）","buy"),
+   PNb(56,284,"YP 香化","A 區（北側）","us"),
+   PNb(358,284,"餐廳 BISTRO.D","靠 A6","us"),
+   PNb(660,284,"A7 景觀電子圖書室","Yo Kai Express 拉麵販賣機","fac"),
+   Ha(R1,"3F 管制區外 餐飲","星巴克・摩斯・翰林茶館・臻好食客棧・金色三麥 等","eat"),
+   Hb(R1,"安檢 → 出境證照查驗","1F 報到後上 3F","ctl"),
+   Ha(R2,"綜合美妝香氛大道","出境中央通道・過安檢正前方","buy"),
+   Hb(R2,"國際頂級精品專賣店","中央精品區 → A／B 側連通道","buy"),
+   Ha(R3,"珠寶腕錶世界","出境中央大道兩側","buy"),
+   Hb(R3,"台灣醫美保養專區・史博館文創","中央美妝區旁／中央走道旁","buy"),
+   Ta(R4,"昇恆昌商品服務中心","提貨・近 A6 或近 B5","buy"),
+   Tb(R4,"北區教室","A6 附近・樂高店對面・感應卡片開門下樓","us"),
+   Tc(R4,"北區辦公室","在北區教室隔壁","us"),
+   Ta(R5,"南區大教室／小教室","B7 附近・小教室在咖啡店隔壁","us"),
+   Tb(R5,"B5 教室","感應卡片開門下樓","us"),
+   Tc(R5,"南區辦公室・會議室 A／B","B4 附近","us"),
+   PSa(56,284,"YQ 香化","B 區（南側）","us"),
+   PSa(358,284,"餐廳 BISTRO.D","靠 B4 候機室","us"),
+   PSa(660,284,"B4 候機室","龜記茗品・Hómee Rice・漢堡王","eat"),
+   PSb(56,888,"B 區長廊　昇恆昌","台灣好滋味・菸酒專賣・Powerport 3C・商品服務中心（近 B5）","buy")]},
+  {f:"2F",s:"入境 · 行李提領",zone:"管制區內",gate:1,gdim:1,z:[
+   PNf("2F 入境通道（北側 A 區）","管制區電車在 A7 附近","ctl"),
+   PSf("2F 入境通道（南側 B 區）","管制區電車在 B6 附近","ctl"),
+   F(R1,"證照查驗","","ctl"),
+   F(R2,"行李提領區　行李轉盤","","fac"),
+   F(R3,"昇恆昌 入境免稅菸酒 ／ 提貨","行李轉盤前","us"),
+   F(R4,"臺灣銀行 24 小時外幣兌換","海關前","fac"),
+   F(R5,"海　關","出海關後就是 1F 接機大廳","ctl")]},
+  {f:"1F",s:"出境報到 · 接機大廳",zone:"管制區外",gate:0,z:[
+   PNf("北側","租車櫃台","out"),
+   PSf("南側","租車櫃台","out"),
+   F(R1,"出境報到大廳　1–12 號櫃台","","out"),
+   F(R2,"接機大廳","","out"),
+   Ta(R3,"臺灣銀行／兆豐銀行櫃台","","fac"),Tb(R3,"電信櫃台","接機大廳","fac"),
+   Tc(R3,"行李寄存櫃台","","fac"),
+   Ta(R4,"觀光署旅客服務台","07:00–23:30","fac"),Tb(R4,"計程車","西側 12 號門","fac"),
+   Tc(R4,"微熱山丘","出境大廳・管制區外","buy"),
+   Ta(R5,"SUBWAY","","eat"),Tb(R5,"kafeD 咖啡滴","入境大廳","eat"),
+   Tc(R5,"往 B1 機捷 A12","","fac")]},
+  {f:"B1",s:"機捷 A12 · 美食街（管制區外）",zone:"管制區外",gate:0,z:[
+   PNf("機捷 A12 站","","fac"),
+   PSf("醫療中心 ／ 國光客運櫃台","客運櫃台 24 小時","fac"),
+   F(R1,"B1 美食街（管制區外・機捷站旁）","","out"),
+   Ta(R2,"7-ELEVEN","24 小時","buy"),Tb(R2,"漢堡王","","eat"),Tc(R2,"三商巧福","","eat"),
+   Ta(R3,"西雅圖咖啡","","eat"),Tb(R3,"一之軒時尚烘焙","","eat"),Tc(R3,"熱烈一番拉麵","","eat"),
+   Ta(R4,"Juice Bear 果汁吧","","eat"),Tb(R4,"韓讚閣","","eat"),Tc(R4,"麥記燒臘","","eat"),
+   Ha(R5,"異饌小廚","南洋風味・火鍋與套餐","eat"),
+   Hb(R5,"熊厚呷","鹽酥雞・炸物・珍奶・大腸包小腸","eat")]}
+ ]},
+ t3:{name:"三航 北廊廳",tagN:"D",tagS:"",sideN:"D11–D18",sideS:"",
+  gN:["D18","D17","D16","D15","D14","D13","D12","D11"],gS:[],
+  floors:[
+  {f:"北廊廳",s:"D11–D18 · 從二航 D10 往前走",zone:"管制區內",gate:1,z:[
+   PNa(56,888,"北廊廳　8 個靠空橋登機口","報到、安檢、入境全部還是在二航廈辦","ctl"),
+   PNb(56,284,"滬品上海湯包","D15R 登機口前","eat"),
+   PNb(358,284,"興波咖啡","D13 外","eat"),
+   PNb(660,284,"星巴克・堡島漢堡","位置未標示","eat"),
+   F(R1,"怎麼過來","二航廈 3F 過安檢與證照查驗後，從 D10 再往前走","ctl"),
+   F(R3,"入境","北廊廳下機的旅客，入境一樣回二航廈 2F 辦","ctl")]}
+ ]}
 };
 
-function arrSVG(M){
- var P=76,L=30,n=M.rows[0][2].length,W=L*2+n*P,H=560,sh="",tx="";
- function R(x,y,w,h,f,st,sw,dash){sh+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(st?' stroke="'+st+'" stroke-width="'+(sw||1.4)+'"':'')+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';}
- function T(x,y,t,sz,c,a,b){tx+='<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="'+(sz||11.5)+'" fill="'+(c||"#3a332a")+'"'+(b?' font-weight="700"':'')+'>'+esc(t)+'</text>';}
- function ARW(x,y1,y2,c){sh+='<path d="M'+x+' '+y1+' L'+x+' '+(y2-9)+'" stroke="'+c+'" stroke-width="2.4" fill="none"/>'+
-   '<path d="M'+(x-6)+' '+(y2-10)+' L'+x+' '+y2+' L'+(x+6)+' '+(y2-10)+' Z" fill="'+c+'"/>';}
- var mid=W/2;
+var ZC={us:["#241c08","#7a5c12","#ffc53d"],buy:["#26111a","#6e2b40","#ff8fb0"],
+        eat:["#24190d","#6b4620","#ffb974"],fac:["#10202e","#26496b","#7fc4ff"],
+        ctl:["#06231f","#0c5e54","#00efd4"],out:["#161e29","#2a3545","#c3cbd4"]};
+var ZN={us:"我們的據點",buy:"免稅・商店",eat:"餐飲",fac:"設施",ctl:"通關・管制",out:"管制區外"};
 
- R(0,0,W,H,"#f3ecdd");
- /* 標題 */
- R(14,6,150,28,"#2f2f2f");
- T(89,25,M.name,14.5,"#fff","middle",1);
- T(176,25,"行李提領那層（2F）→ 接機大廳（1F）",11.5,"#6b5e46");
-
- /* 登機門兩排 */
- M.rows.forEach(function(r,ri){
-  var y=58+ri*40;
-  T(8,y-1,r[0]+" 區",12,"#7d6f58",null,1);
-  T(8,y+13,r[1].split(" · ")[0],9.5,"#9b8f78");
-  r[2].forEach(function(g,i){var x=L+P*i+P/2;
-   sh+='<circle cx="'+x+'" cy="'+y+'" r="15" fill="'+(M.key==="t2"?"#c3cbd2":"#cfe3a8")+'" stroke="#6d6d6d" stroke-width="1.3"/>';
-   T(x,y+4.5,g,12,"#2a2a2a","middle",1);});
- });
- T(mid,126,"↓　"+M.tram,11.5,"#6b5e46","middle");
-
- /* 2F 入境通道 */
- R(14,140,W-28,34,"#e7eef7","#5b7fa6",1.6);
- T(mid,162,M.pass,13,"#24435f","middle",1);
- ARW(mid,174,196,"#5b7fa6");
-
- /* 行李提領區 */
- R(14,200,W-28,150,"#f7e8ea",M.col,2);
- T(mid,222,"2F 行李提領區",14,"#5a3340","middle",1);
- R(mid-150,232,300,26,"#efe3cf","#9d8a68",1.3);
- T(mid,250,"行李轉盤",12,"#5c4f36","middle",1);
- if(M.north){
-  var hw=(W-28)/2-20;
-  R(24,268,hw,34,"#f9d8e2","#a4435f",1.4);
-  T(24+hw/2,282,M.north[0],10.5,"#5a1f30","middle");
-  T(24+hw/2,296,M.north[1],12,"#5a1f30","middle",1);
-  R(mid+10,268,hw,34,"#ffe09a","#8a6a10",1.6);
-  T(mid+10+hw/2,282,M.south[0],10.5,"#3a2c04","middle",1);
-  T(mid+10+hw/2,296,M.south[1],12,"#3a2c04","middle",1);
- }else{
-  R(mid-230,268,460,34,"#ffe09a","#8a6a10",1.6);
-  T(mid,282,M.south[0],10.5,"#3a2c04","middle",1);
-  T(mid,296,M.south[1],12,"#3a2c04","middle",1);
+function floorSVG(tm,fi){
+ var D=FP[tm],f=D.floors[fi],sh="",tx="";
+ function R(x,y,w,h,fl,st,sw,dash){sh+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fl+'"'+
+  (st?' stroke="'+st+'" stroke-width="'+(sw||1)+'"':'')+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';}
+ function T(x,y,t,sz,c,a,b,ls){tx+='<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+
+  ' font-size="'+sz+'" fill="'+c+'"'+(b?' font-weight="700"':'')+(ls?' letter-spacing="'+ls+'"':'')+'>'+esc(t)+'</text>';}
+ /* 底 */
+ R(0,0,GW,GH,"#0b1019");
+ /* 標題列 */
+ R(0,0,GW,30,"#161e29");R(0,29,GW,1,"#2a3545");
+ var hx=18;
+ T(hx,21,D.name,15,"#e8edf3",null,1);hx+=twf(D.name,15)+16;
+ T(hx,21,f.f,16,"#ffc53d",null,1);hx+=twf(f.f,16)+16;
+ var hs=fitT(f.s,GW-hx-120,11.5,9);
+ T(hx,21,hs[0],hs[1],"#8b94a1");
+ var zw=tw(f.zone)+18;
+ R(GW-18-zw,6,zw,18,f.zone.indexOf("外")>=0?"#161e29":"#06231f","#2a3545",1);
+ T(GW-18-zw/2,19,f.zone,10.5,f.zone.indexOf("外")>=0?"#8b94a1":"#00efd4","middle",1);
+ /* 指廊外框 */
+ function box(b,lab,side){
+  R(b[0],b[1],b[2],b[3],"#0f1620","#2a3545",1.2);
+  T(b[0]+6,b[1]-3,lab,10.5,"#5f6b7a");
+  if(side)T(b[0]+b[2]-6,b[1]-3,side,10.5,"#5f6b7a","end");
  }
- /* 台銀 */
- R(mid-170,312,340,24,"#d4e6f8","#2f5d8f",1.3);
- T(mid,328,M.bank,11,"#16314d","middle",1);
- ARW(mid,350,374,M.col);
-
- /* 海關 */
- R(14,378,W-28,32,"#fdeaea","#c0392b",1.8);
- T(mid,399,"海　關",14,"#8e2a1e","middle",1);
- ARW(mid,410,434,"#c0392b");
-
- /* 1F 接機大廳 */
- R(14,438,W-28,86,"#eef3e8","#4e7a52",1.8);
- T(mid,458,"1F 接機大廳",14,"#2d4f31","middle",1);
- var cols=4,cw=(W-60)/cols;
- M.hall.forEach(function(it,i){
-  var cx=24+cw*(i%cols), cy=468+Math.floor(i/cols)*26;
-  R(cx,cy,cw-8,22,"#ffffff","#8aa88e",1.1);
-  T(cx+(cw-8)/2,cy+14.5,it[0]+(it[1]?"（"+it[1]+"）":""),10.5,"#2d4f31","middle");
+ if(D.gN.length)box(PNB,"北指廊　"+D.tagN+" 區",D.sideN);
+ box(CTB,"中央大廳",f.zone);
+ if(D.gS.length)box(PSB,"南指廊　"+D.tagS+" 區",D.sideS);
+ /* 登機門 */
+ function gates(arr,y,dim){
+  if(!arr.length)return;
+  var pitch=900/arr.length;
+  arr.forEach(function(g,i){var x=50+pitch*i, cw=Math.min(pitch-6,70), cx=x+pitch/2;
+   R(cx-cw/2,y,cw,24,dim?"#131a24":"#1b2431",dim?"#28323f":"#3c4a5c",1.1);
+   T(cx,y+16.5,g,12,dim?"#6b7686":"#e8edf3","middle",1);});
+ }
+ if(f.gate){gates(D.gN,GN,f.gdim);gates(D.gS,GS,f.gdim);}
+ if(f.gdim){T(GW-18,GH-10,"灰色的是 3F 登機門的對應位置（本層沒有登機門）",10,"#5f6b7a","end");}
+ /* 長廊 */
+ if(f.strip){var st=f.strip;
+  R(st[0],st[1],st[2],st[3],"#1a1408","#7a5c12",1.2);
+  var cx=st[0]+st[2]/2, cy=st[1]+14;
+  st[4].split("").forEach(function(ch,i){T(cx,cy+i*16,ch,11.5,"#ffc53d","middle",1);});}
+ /* 區塊 */
+ f.z.forEach(function(z){
+  var c=ZC[z[6]]||ZC.out;
+  R(z[0],z[1],z[2],z[3],c[0],c[1],1.3);
+  R(z[0],z[1],3,z[3],c[2]);
+  var tt=fitT(z[4],z[2]-22,z[3]>60?13:12.5,9.5);
+  T(z[0]+12,z[1]+(z[5]?20:z[3]/2+4.5),tt[0],tt[1],c[2],null,1);
+  if(z[5]){var su=fitT(z[5],z[2]-22,10.5,8);T(z[0]+12,z[1]+36,su[0],su[1],"#8b94a1");}
  });
- T(mid,544,M.note,11,"#8a7b4f","middle");
-
- return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img">'+
-  '<defs><filter id="rga'+M.key+'" x="-5%" y="-5%" width="110%" height="110%">'+
-  '<feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="'+(M.key==="t2"?11:23)+'" result="n"/>'+
-  '<feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>'+
-  '</filter></defs><g filter="url(#rga'+M.key+')">'+sh+'</g><g>'+tx+'</g></svg>';
+ T(18,GH-10,"依動線與公司平面圖繪製的示意圖，不是按實際比例；店家位置可能異動",10,"#5f6b7a");
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+GW+'" height="'+GH+'" viewBox="0 0 '+GW+' '+GH+'" role="img">'+
+  sh+tx+'</svg>';
 }
 
 /* ═══════════ 地勤 · 全區配置圖 ═══════════ */
-var AC={rw:"#8a8a8a",grass:"#d7e9c2",grass2:"#eaf4dc",tw:"#e9e0c4",twL:"#b6a87e",
- bridge:"#1d6cb0",remote:"#5b9bd5",cargo:"#2f86c9",night:"#7fd3d8",fix:"#bfe3ef",
- bld:"#e8cdb4",bldL:"#a98162",fire:"#d8342a",ring:"#7b5ea7",svc:"#f2c200",inner:"#e8368f",patrol:"#19b5c4"};
+var AC={rw:"#39434f",grass:"#152a1b",grass2:"#1b3322",tw:"#232a33",twL:"#3c4a5c",
+ bridge:"#15466f",remote:"#1d5a8a",cargo:"#1b4e78",night:"#0d4a4a",fix:"#17323c",
+ bld:"#1b2431",bldL:"#3c4a5c",fire:"#8e2b23",ring:"#6b5ba7",svc:"#241c08"};
 
 var NSTAND=[["D18","D17","D16","D15","D14","D13","D12","D11"],
             ["D10","D9","D8","D7","D6","D5","D4","D3","D2","D1"],
@@ -607,13 +598,13 @@ var SSTAND=[["C10","C9","C8","C7","C6","C5","C4","C3","C2","C1"],
 function airSVG(){
  var W=1560,H=712,sh="",tx="";
  function R(x,y,w,h,f,st,sw){sh+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(st?' stroke="'+st+'" stroke-width="'+(sw||1.3)+'"':'')+'/>';}
- function T(x,y,t,sz,c,a,b){tx+='<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="'+(sz||11)+'" fill="'+(c||"#3a332a")+'"'+(b?' font-weight="700"':'')+'>'+esc(t)+'</text>';}
- function BLD(x,y,w,h,t,f,sz){R(x,y,w,h,f||AC.bld,AC.bldL,1.4);T(x+w/2,y+h/2+4,t,sz||11.5,"#4a3524","middle",1);}
- function CHIP(x,y,t,f,fg,w,hh){w=w||27;hh=hh||22;R(x,y,w-1.5,hh,f,"#123c66",1);T(x+(w-1.5)/2,y+hh/2+4,t,10.5,fg||"#fff","middle",1);}
- function TAG(x,y,t,bg,fg,sz){var w=tw(t)+12;R(x,y,w,17,bg,"#2b2b2b",1.1);T(x+w/2,y+12.5,t,sz||10.5,fg,"middle",1);return w;}
- function spread(x0,x1,y,arr,c,sz){var n=arr.length,st=(x1-x0)/n;arr.forEach(function(v,i){T(x0+st*i+st/2,y,v,sz||9.5,c||"#6f7d5c","middle");});}
+ function T(x,y,t,sz,c,a,b){tx+='<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="'+(sz||11)+'" fill="'+(c||"#c3cbd4")+'"'+(b?' font-weight="700"':'')+'>'+esc(t)+'</text>';}
+ function BLD(x,y,w,h,t,f,sz){R(x,y,w,h,f||AC.bld,AC.bldL,1.2);T(x+w/2,y+h/2+4,t,sz||11.5,"#c3cbd4","middle",1);}
+ function CHIP(x,y,t,f,fg,w,hh){w=w||27;hh=hh||22;R(x,y,w-1.5,hh,f,"#2f6ea8",1);T(x+(w-1.5)/2,y+hh/2+4,t,10.5,fg||"#e8edf3","middle",1);}
+ function TAG(x,y,t,bg,fg,sz){var w=tw(t)+12;R(x,y,w,17,bg,"#4a5563",1.1);T(x+w/2,y+12.5,t,sz||10.5,fg,"middle",1);return w;}
+ function spread(x0,x1,y,arr,c,sz){var n=arr.length,st=(x1-x0)/n;arr.forEach(function(v,i){T(x0+st*i+st/2,y,v,sz||9.5,c||"#5f7a63","middle");});}
 
- R(0,0,W,H,"#f3ecdd");
+ R(0,0,W,H,"#0b1019");
  /* 環場道 */
  sh+='<rect x="26" y="26" width="'+(W-52)+'" height="'+(H-70)+'" fill="none" stroke="'+AC.ring+'" stroke-width="3"/>';
 
@@ -637,13 +628,13 @@ function airSVG(){
 
  /* 草區編號 */
  spread(90,1400,145,["A1-1","A1","A2-1","A2","A3-1","A3","A4-1","A4","A5-1","A5","A6-1","A6"]);
- spread(90,1400,158,["L1","L2","L3","L4","L11"],"#8a9a74",10);
- spread(90,1410,247,["B1-1","B1","B2","B2-1","B3","B3-1","B4","B4-1","B5","B5-1","B6","B6-1","B7","B7-1","B8","B9","B9-1","B10","B10-1","B11","B11-1"],"#6f7d5c",8.5);
- spread(90,1410,266,["N1","N2","N3","N4","N5","N6","N7","N8","N9","N10","N11"],"#8a9a74",9.5);
- spread(80,1430,516,["J1-1","J1","J2","J3","J3-1","J4","J4-1","J5-1","J6-1","J6","J7-1","J7","J8-1","J8","J9-1","J9","J10-1","J10"],"#6f7d5c",8.5);
- spread(80,1430,536,["S1-1","S2","S3","S4","S5","S6","S7","S8","S9","S10"],"#8a9a74",9.5);
- spread(70,1430,612,["K1","K2","K3","K4"],"#6f7d5c",10);
- spread(70,1430,628,["L6","L7","L8","L9","L10"],"#8a9a74",10);
+ spread(90,1400,158,["L1","L2","L3","L4","L11"],"#6f8a74",10);
+ spread(90,1410,247,["B1-1","B1","B2","B2-1","B3","B3-1","B4","B4-1","B5","B5-1","B6","B6-1","B7","B7-1","B8","B9","B9-1","B10","B10-1","B11","B11-1"],"#5f7a63",8.5);
+ spread(90,1410,266,["N1","N2","N3","N4","N5","N6","N7","N8","N9","N10","N11"],"#6f8a74",9.5);
+ spread(80,1430,516,["J1-1","J1","J2","J3","J3-1","J4","J4-1","J5-1","J6-1","J6","J7-1","J7","J8-1","J8","J9-1","J9","J10-1","J10"],"#5f7a63",8.5);
+ spread(80,1430,536,["S1-1","S2","S3","S4","S5","S6","S7","S8","S9","S10"],"#6f8a74",9.5);
+ spread(70,1430,612,["K1","K2","K3","K4"],"#5f7a63",10);
+ spread(70,1430,628,["L6","L7","L8","L9","L10"],"#6f8a74",10);
  spread(320,1420,296,["P1","P2","P3","P4","P5","P6","P7","P8","P9","P10"],"#8a7b4f",9.5);
  spread(320,1200,478,["Q1","Q2","Q3","Q4","Q5","Q6","Q7"],"#8a7b4f",9.5);
 
@@ -683,47 +674,44 @@ function airSVG(){
  BLD(690,614,96,26,"焚化爐",AC.bld,10.5);
 
  /* 停機坪（過夜／維修） */
- R(332,356,54,50,AC.night,"#3c8f96",1.3);T(359,386,"Y",16,"#14545a","middle",1);
- R(400,422,170,32,AC.night,"#3c8f96",1.3);T(485,443,"C",15,"#14545a","middle",1);
- R(1040,48,100,56,AC.night,"#3c8f96",1.3);T(1090,82,"Z",16,"#14545a","middle",1);
- R(1316,126,58,34,AC.night,"#3c8f96",1.3);T(1345,149,"M",15,"#14545a","middle",1);
+ R(332,356,54,50,AC.night,"#2f8f96",1.3);T(359,386,"Y",16,"#7fe8e0","middle",1);
+ R(400,422,170,32,AC.night,"#2f8f96",1.3);T(485,443,"C",15,"#7fe8e0","middle",1);
+ R(1040,48,100,56,AC.night,"#2f8f96",1.3);T(1090,82,"Z",16,"#7fe8e0","middle",1);
+ R(1316,126,58,34,AC.night,"#2f8f96",1.3);T(1345,149,"M",15,"#7fe8e0","middle",1);
 
  /* 設施標記 */
- TAG(298,300,"消W(NEW)",AC.fire,"#fff");
- TAG(556,300,"消W",AC.fire,"#fff");
- TAG(688,300,"D5R",AC.svc,"#2b2000");
- TAG(858,300,"AMD",AC.rw,"#fff");
- TAG(1104,276,"消N",AC.fire,"#fff");
- TAG(512,400,"消E",AC.fire,"#fff");
- TAG(700,408,"C5R",AC.svc,"#2b2000");
- TAG(1090,408,"B1R",AC.svc,"#2b2000");
- TAG(640,598,"消S",AC.fire,"#fff");
- TAG(1124,386,"SMR","#f3ecdd","#2b2b2b");
- TAG(320,598,"SMR","#f3ecdd","#2b2b2b");
- TAG(96,470,"試W","#f3ecdd","#2b2b2b");
- TAG(1238,462,"試E","#f3ecdd","#2b2b2b");
- TAG(1020,276,"加油站","#f3ecdd","#2b2b2b");
+ TAG(298,300,"消W(NEW)",AC.fire,"#ffd9d4");
+ TAG(556,300,"消W",AC.fire,"#ffd9d4");
+ TAG(688,300,"D5R",AC.svc,"#ffc53d");
+ TAG(858,300,"AMD","#161e29","#e8edf3");
+ TAG(1104,276,"消N",AC.fire,"#ffd9d4");
+ TAG(512,400,"消E",AC.fire,"#ffd9d4");
+ TAG(700,408,"C5R",AC.svc,"#ffc53d");
+ TAG(1090,408,"B1R",AC.svc,"#ffc53d");
+ TAG(640,598,"消S",AC.fire,"#ffd9d4");
+ TAG(1124,386,"SMR","#161e29","#c3cbd4");
+ TAG(320,598,"SMR","#161e29","#c3cbd4");
+ TAG(96,470,"試W","#161e29","#c3cbd4");
+ TAG(1238,462,"試E","#161e29","#c3cbd4");
+ TAG(1020,276,"加油站","#161e29","#c3cbd4");
 
  /* 環場道里程牌 */
  [[1486,540,"0 K"],[1300,646,"0.9 K"],[812,646,"2 K"],[516,646,"3.4 K"],[62,540,"5.5 K"],
   [62,186,"7.1 K"],[420,112,"8.5 K"],[700,112,"9.7 K"],[1424,186,"13 K"]].forEach(function(a){
-  TAG(a[0],a[1],a[2],"#f3ecdd","#2b2b2b",9.5);});
+  TAG(a[0],a[1],a[2],"#161e29","#c3cbd4",9.5);});
 
  /* 分區說明 */
  T(40,112,"西　05L / 05R 端",11.5,"#8a7b4f");
  T(W-30,470,"東　23R / 23L 端",11.5,"#8a7b4f","end");
- T(40,H-18,"本圖為簡化重繪，僅供快速辨位；正式地面作業以官方「全區配置圖」為準",10.5,"#9b8f78");
+ T(40,H-18,"本圖為簡化重繪，僅供快速辨位；正式地面作業以官方「全區配置圖」為準",10.5,"#5f6b7a");
 
  /* 標題 */
- R(26,26,330,30,"#2f2f2f");
+ R(26,26,330,30,"#161e29","#2a3545",1);
  T(191,47,"桃園國際機場 全區配置圖（重繪）",14,"#fff","middle",1);
- T(372,47,"本圖僅供地面作業使用　For Ground Operations Only",11.5,"#8a3c1e");
+ T(372,47,"本圖僅供地面作業使用　For Ground Operations Only",11.5,"#ff8f6e");
 
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img">'+
-  '<defs><filter id="rgair" x="-4%" y="-4%" width="108%" height="108%">'+
-  '<feTurbulence type="fractalNoise" baseFrequency="0.026" numOctaves="3" seed="31" result="n"/>'+
-  '<feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>'+
-  '</filter></defs><g filter="url(#rgair)">'+sh+'</g><g>'+tx+'</g></svg>';
+  sh+tx+'</svg>';
 }
 
 var AIRL=[
@@ -795,7 +783,7 @@ function airList(){
 /* ═══════════ 畫面 ═══════════ */
 var TABS=[["t2","二航廈 · 我們"],["t1","一航廈"],["t3","三航 北廊廳"],["air","地勤 · 全區配置"]];
 var cur=location.hash.replace("#","")||"t2";
-if(!FL[cur]&&cur!=="air")cur="t2";
+if(!FP[cur]&&cur!=="air")cur="t2";
 
 function flowHTML(k){
  if(!FLOW[k])return "";
@@ -835,6 +823,17 @@ function sheetHTML(id,svg,cap){
   '<div class="sheet" id="sheet'+id+'"><div class="scroll">'+svg+'</div></div>';
 }
 
+var FSEL={t2:3,t1:1,t3:0};
+function fsel(k,i){var y=window.pageYOffset||0;FSEL[k]=i;render();window.scrollTo(0,y);}
+function planHTML(k){
+ var D=FP[k];
+ var sel=D.floors.map(function(fo,i){
+  return '<button class="'+(i===FSEL[k]?"on":"")+'" onclick="fsel(\''+k+'\','+i+')">'+esc(fo.f)+
+   '<b>'+esc(fo.zone)+'</b></button>';}).join("");
+ return '<div class="fsel">'+sel+'</div>'+sheetHTML(k,floorSVG(k,FSEL[k]))+
+  '<div class="lg">'+Object.keys(ZN).map(function(z){
+   return '<span><i style="background:'+ZC[z][2]+'"></i>'+ZN[z]+'</span>';}).join("")+'</div>';
+}
 function render(){
  document.getElementById("tabs").innerHTML=TABS.map(function(t){
   return '<button class="tab'+(t[0]===cur?" on":"")+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';
@@ -858,21 +857,12 @@ function render(){
   window.scrollTo(0,0);
   return;
  }
- if(MAP[cur]){
-  h+='<section><div class="sh"><b>出境 · 管制區平面圖</b><i>登機門那層 · 照公司平面圖的方位重畫</i></div>'+
-   sheetHTML(cur,termSVG(MAP[cur]))+
-   '<div class="lg">'+Object.keys(PC).map(function(k){
-     return '<span><i style="background:'+PC[k][0]+';border:1px solid '+PC[k][1]+'"></i>'+
-      ({us:"我們的據點",buy:"免稅・商店",eat:"吃的",fac:"設施"}[k])+'</span>';}).join("")+'</div>'+
-   '<div class="note">圓圈是登機門號碼。上排（'+MAP[cur].top.tag+'）＝'+MAP[cur].top.side+
-   '，下排（'+MAP[cur].bot.tag+'）＝'+MAP[cur].bot.side+'。標籤太擠的往下疊了一層，線拉到哪個圓圈就是在那附近。</div></section>';
- }
- if(ARR[cur]){
-  h+='<section><div class="sh"><b>入境 · 行李提領平面圖</b><i>下機 → 證照查驗 → 行李提領 → 海關 → 接機大廳</i></div>'+
-   sheetHTML(cur+"a",arrSVG(ARR[cur]))+
-   '<div class="note">由上往下就是旅客走的順序。'+
-   (cur==="t2"?'<b style="color:#ffc53d">我們的店在 2F 行李提領區南側（C 側）</b>，北側（D 側）是采盟。':'入境免稅菸酒與提貨在行李轉盤前。')+
-   '這一層的隔間位置是依動線畫的示意圖，不是按實際比例。</div></section>';
+ if(FP[cur]){
+  h+='<section><div class="sh"><b>樓層平面圖</b><i>點上面的樓層切換 · 左右滑動看全部</i></div>'+planHTML(cur)+
+   '<div class="note">每一層用同一套格線畫，上下層位置可以直接對照：'+
+   '<b>上方＝'+FP[cur].tagN+' 區（北側）</b>、<b>下方＝'+FP[cur].tagS+' 區（南側）</b>、中間是中央大廳。'+
+   (cur==="t2"?'二航 2F 行李提領區<b style="color:#ffc53d">南側（C 側）就是我們的店</b>，北側（D 側）是采盟。':'')+
+   '隔間是依動線與公司平面圖畫的示意圖，不是按實際比例。</div></section>';
  }
  if(FLOW[cur]){
   h+='<section><div class="sh"><b>動線</b><i>旅客怎麼走</i></div>'+flowHTML(cur)+'</section>';
@@ -882,7 +872,7 @@ function render(){
  window.scrollTo(0,0);
 }
 function go(k){cur=k;location.hash=k;render();}
-window.addEventListener("hashchange",function(){var k=location.hash.replace("#","");if((FL[k]||k==="air")&&k!==cur){cur=k;render();}});
+window.addEventListener("hashchange",function(){var k=location.hash.replace("#","");if((FP[k]||k==="air")&&k!==cur){cur=k;render();}});
 render();
 </script>
 </body>
