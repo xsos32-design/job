@@ -124,7 +124,7 @@ footer{margin:26px 0 0;color:var(--sub);font-size:11px;line-height:1.8;border-to
   <b style="color:#e8edf3">這張圖怎麼來的</b><br>
   方位與員工據點照公司「機場平面圖」重畫（二航在左、一航在右；D／A 在上、C／B 在下）。<br>
   餐廳、商店、設施是上網查的，來源是旅遊媒體與整理文章，不是機場官網公告，<b style="color:#ffc53d">店家會換、位置會動，當參考用</b>。<br>
-  資料整理日：2026/12/02。發現哪裡不對直接跟我說，我改。
+  「地勤 · 全區配置」那一頁是照桃機官方「全區配置圖（含草區）」（115 年 3 月 2 日修訂）重繪的簡化版，只供快速辨位；<b style="color:#ffc53d">實際地面作業一律以官方原圖為準</b>。<br>資料整理日：2026/12/02。發現哪裡不對直接跟我說，我改。
  </footer>
 </div>
 
@@ -487,10 +487,210 @@ function termSVG(M){
   '<g filter="url(#rg'+M.key+')">'+shapes+'</g><g>'+texts+'</g></svg>';
 }
 
+
+/* ═══════════ 地勤 · 全區配置圖 ═══════════ */
+var AC={rw:"#8a8a8a",grass:"#d7e9c2",grass2:"#eaf4dc",tw:"#e9e0c4",twL:"#b6a87e",
+ bridge:"#1d6cb0",remote:"#5b9bd5",cargo:"#2f86c9",night:"#7fd3d8",fix:"#bfe3ef",
+ bld:"#e8cdb4",bldL:"#a98162",fire:"#d8342a",ring:"#7b5ea7",svc:"#f2c200",inner:"#e8368f",patrol:"#19b5c4"};
+
+var NSTAND=[["D18","D17","D16","D15","D14","D13","D12","D11"],
+            ["D10","D9","D8","D7","D6","D5","D4","D3","D2","D1"],
+            ["A9","A8","A7","A6","A5","A4","A3","A2","A1"]];
+var SSTAND=[["C10","C9","C8","C7","C6","C5","C4","C3","C2","C1"],
+            ["B9","B8","B7","B6","B5","B4","B3","B2","B1"]];
+
+function airSVG(){
+ var W=1560,H=712,sh="",tx="";
+ function R(x,y,w,h,f,st,sw){sh+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(st?' stroke="'+st+'" stroke-width="'+(sw||1.3)+'"':'')+'/>';}
+ function T(x,y,t,sz,c,a,b){tx+='<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="'+(sz||11)+'" fill="'+(c||"#3a332a")+'"'+(b?' font-weight="700"':'')+'>'+esc(t)+'</text>';}
+ function BLD(x,y,w,h,t,f,sz){R(x,y,w,h,f||AC.bld,AC.bldL,1.4);T(x+w/2,y+h/2+4,t,sz||11.5,"#4a3524","middle",1);}
+ function CHIP(x,y,t,f,fg,w,hh){w=w||27;hh=hh||22;R(x,y,w-1.5,hh,f,"#123c66",1);T(x+(w-1.5)/2,y+hh/2+4,t,10.5,fg||"#fff","middle",1);}
+ function TAG(x,y,t,bg,fg,sz){var w=tw(t)+12;R(x,y,w,17,bg,"#2b2b2b",1.1);T(x+w/2,y+12.5,t,sz||10.5,fg,"middle",1);return w;}
+ function spread(x0,x1,y,arr,c,sz){var n=arr.length,st=(x1-x0)/n;arr.forEach(function(v,i){T(x0+st*i+st/2,y,v,sz||9.5,c||"#6f7d5c","middle");});}
+
+ R(0,0,W,H,"#f3ecdd");
+ /* 環場道 */
+ sh+='<rect x="26" y="26" width="'+(W-52)+'" height="'+(H-70)+'" fill="none" stroke="'+AC.ring+'" stroke-width="3"/>';
+
+ /* 草區帶 */
+ R(70,128,1340,42,AC.grass);          /* 北跑道以北 */
+ R(70,230,1350,48,AC.grass);          /* 北跑道以南（B／N） */
+ R(60,500,1380,44,AC.grass);          /* 南跑道以北（S／J） */
+ R(55,596,1385,40,AC.grass);          /* 南跑道以南（K／L） */
+
+ /* 跑道 */
+ R(80,192,1330,28,AC.rw);
+ T(745,211,"05L / 23R　跑道 3660 × 60 M",13,"#fff","middle",1);
+ R(65,556,1360,28,AC.rw);
+ T(745,575,"05R / 23L　跑道 3800 × 60 M",13,"#fff","middle",1);
+
+ /* 平行滑行道 */
+ [[172,90,1400,"L"],[280,300,1425,"C"],[490,300,1210,"Q"],[544,80,1440,"J"]].forEach(function(a){
+  R(a[1],a[0]-5,a[2]-a[1],11,AC.tw,AC.twL,1.2);
+  for(var x=a[1]+60;x<a[2]-30;x+=110)T(x,a[0]+3.5,a[3],9.5,"#7a6c47","middle",1);
+ });
+
+ /* 草區編號 */
+ spread(90,1400,145,["A1-1","A1","A2-1","A2","A3-1","A3","A4-1","A4","A5-1","A5","A6-1","A6"]);
+ spread(90,1400,158,["L1","L2","L3","L4","L11"],"#8a9a74",10);
+ spread(90,1410,247,["B1-1","B1","B2","B2-1","B3","B3-1","B4","B4-1","B5","B5-1","B6","B6-1","B7","B7-1","B8","B9","B9-1","B10","B10-1","B11","B11-1"],"#6f7d5c",8.5);
+ spread(90,1410,266,["N1","N2","N3","N4","N5","N6","N7","N8","N9","N10","N11"],"#8a9a74",9.5);
+ spread(80,1430,516,["J1-1","J1","J2","J3","J3-1","J4","J4-1","J5-1","J6-1","J6","J7-1","J7","J8-1","J8","J9-1","J9","J10-1","J10"],"#6f7d5c",8.5);
+ spread(80,1430,536,["S1-1","S2","S3","S4","S5","S6","S7","S8","S9","S10"],"#8a9a74",9.5);
+ spread(70,1430,612,["K1","K2","K3","K4"],"#6f7d5c",10);
+ spread(70,1430,628,["L6","L7","L8","L9","L10"],"#8a9a74",10);
+ spread(320,1420,296,["P1","P2","P3","P4","P5","P6","P7","P8","P9","P10"],"#8a7b4f",9.5);
+ spread(320,1200,478,["Q1","Q2","Q3","Q4","Q5","Q6","Q7"],"#8a7b4f",9.5);
+
+ /* 靠橋停機坪（北排） */
+ var x=340,i,g;
+ for(g=0;g<NSTAND.length;g++){for(i=0;i<NSTAND[g].length;i++){CHIP(x,328,NSTAND[g][i],AC.bridge);x+=28;}x+=12;}
+ /* 貨機停機坪 501–515 */
+ x=1120;for(i=515;i>=501;i--){CHIP(x,300,String(i),AC.cargo,"#fff",24,20);x+=24;}
+ /* 東北角停機坪 516–525 */
+ x=1150;for(i=516;i<=525;i++){CHIP(x,72,String(i),AC.remote,"#fff",25,20);x+=25;}
+ /* 靠橋停機坪（南排） */
+ x=576;for(g=0;g<SSTAND.length;g++){for(i=0;i<SSTAND[g].length;i++){CHIP(x,428,SSTAND[g][i],AC.bridge);x+=28;}x+=12;}
+ /* 遠端停機坪 601–615／632–634 */
+ x=600;for(i=615;i>=601;i--){CHIP(x,462,String(i),AC.remote,"#fff",25,20);x+=25;}
+ x=1000;for(i=632;i<=634;i++){CHIP(x,462,String(i),AC.remote,"#fff",25,20);x+=25;}
+
+ /* 航廈與建築 */
+ BLD(392,356,172,50,"第三航廈",AC.bld,13);
+ BLD(620,356,190,50,"第二航廈",AC.bld,13);
+ BLD(822,356,50,50,"塔臺",AC.bld,11);
+ BLD(882,356,224,50,"第一航廈",AC.bld,13);
+ BLD(150,356,76,50,"長榮四棚");
+ BLD(232,356,88,50,"華航園區");
+ BLD(1120,330,104,26,"航郵中心",AC.bld,10.5);
+ BLD(1230,330,86,26,"華儲",AC.bld,10.5);
+ BLD(1322,330,100,26,"長榮倉儲",AC.bld,10.5);
+ BLD(1428,330,116,26,"長榮倉儲東北分站",AC.bld,9.5);
+ BLD(1340,368,100,26,"機場油庫",AC.bld,10.5);
+ BLD(1448,368,96,70,"桃園航空貨運園區",AC.bld,10.5);
+ BLD(150,458,182,28,"長榮航太維修棚廠",AC.bld,10.5);
+ BLD(1120,500,120,28,"華航維修棚廠",AC.bld,10.5);
+ BLD(1250,500,100,28,"臺飛維修棚廠",AC.bld,10.5);
+ BLD(1410,56,112,34,"星宇維修棚廠",AC.bld,10.5);
+ BLD(1410,98,52,24,"星宇保稅",AC.bld,9.5);
+ BLD(1468,98,54,24,"長榮保稅",AC.bld,9.5);
+ BLD(1410,230,86,28,"污水處理廠",AC.bld,10.5);
+ BLD(690,614,96,26,"焚化爐",AC.bld,10.5);
+
+ /* 停機坪（過夜／維修） */
+ R(332,356,54,50,AC.night,"#3c8f96",1.3);T(359,386,"Y",16,"#14545a","middle",1);
+ R(400,422,170,32,AC.night,"#3c8f96",1.3);T(485,443,"C",15,"#14545a","middle",1);
+ R(1040,48,100,56,AC.night,"#3c8f96",1.3);T(1090,82,"Z",16,"#14545a","middle",1);
+ R(1316,126,58,34,AC.night,"#3c8f96",1.3);T(1345,149,"M",15,"#14545a","middle",1);
+
+ /* 設施標記 */
+ TAG(298,300,"消W(NEW)",AC.fire,"#fff");
+ TAG(556,300,"消W",AC.fire,"#fff");
+ TAG(688,300,"D5R",AC.svc,"#2b2000");
+ TAG(858,300,"AMD",AC.rw,"#fff");
+ TAG(1104,276,"消N",AC.fire,"#fff");
+ TAG(512,400,"消E",AC.fire,"#fff");
+ TAG(700,408,"C5R",AC.svc,"#2b2000");
+ TAG(1090,408,"B1R",AC.svc,"#2b2000");
+ TAG(640,598,"消S",AC.fire,"#fff");
+ TAG(1124,386,"SMR","#f3ecdd","#2b2b2b");
+ TAG(320,598,"SMR","#f3ecdd","#2b2b2b");
+ TAG(96,470,"試W","#f3ecdd","#2b2b2b");
+ TAG(1238,462,"試E","#f3ecdd","#2b2b2b");
+ TAG(1020,276,"加油站","#f3ecdd","#2b2b2b");
+
+ /* 環場道里程牌 */
+ [[1486,540,"0 K"],[1300,646,"0.9 K"],[812,646,"2 K"],[516,646,"3.4 K"],[62,540,"5.5 K"],
+  [62,186,"7.1 K"],[420,112,"8.5 K"],[700,112,"9.7 K"],[1424,186,"13 K"]].forEach(function(a){
+  TAG(a[0],a[1],a[2],"#f3ecdd","#2b2b2b",9.5);});
+
+ /* 分區說明 */
+ T(40,112,"西　05L / 05R 端",11.5,"#8a7b4f");
+ T(W-30,470,"東　23R / 23L 端",11.5,"#8a7b4f","end");
+ T(40,H-18,"本圖為簡化重繪，僅供快速辨位；正式地面作業以官方「全區配置圖」為準",10.5,"#9b8f78");
+
+ /* 標題 */
+ R(26,26,330,30,"#2f2f2f");
+ T(191,47,"桃園國際機場 全區配置圖（重繪）",14,"#fff","middle",1);
+ T(372,47,"本圖僅供地面作業使用　For Ground Operations Only",11.5,"#8a3c1e");
+
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img">'+
+  '<defs><filter id="rgair" x="-4%" y="-4%" width="108%" height="108%">'+
+  '<feTurbulence type="fractalNoise" baseFrequency="0.026" numOctaves="3" seed="31" result="n"/>'+
+  '<feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>'+
+  '</filter></defs><g filter="url(#rgair)">'+sh+'</g><g>'+tx+'</g></svg>';
+}
+
+var AIRL=[
+ {f:"跑道",s:"兩條平行跑道",r:[
+  ["fac","05L / 23R（北跑道）","3660 × 60 M・圖上在航廈北側"],
+  ["fac","05R / 23L（南跑道）","3800 × 60 M・圖上在航廈南側"],
+  ["fac","西端 05L／05R、東端 23R／23L","跑道編號代表起降方向"]
+ ]},
+ {f:"停機坪",s:"官方圖例的五種分類",r:[
+  ["fac","靠橋停機坪","空橋停機位：D18–D11（三航北廊廳）、D10–D1（二航）、A9–A1（一航北側）、C10–C1（二航南側）、B9–B1（一航南側）"],
+  ["fac","遠端停機坪","601–615、632–634（航廈南側）；516–525（東北角）"],
+  ["fac","貨機停機坪","501–515・在一航北側、華儲／長榮倉儲／航郵中心前"],
+  ["fac","過夜停機坪","C、M、Y、Z 四區"],
+  ["fac","維修停機坪","長榮航太、華航、臺飛、星宇各維修棚廠前"],
+  ["us","接駁候機室 C5R／D5R／B1R","遠端機位的旅客從這三個候機室搭接駁車上機",1]
+ ]},
+ {f:"滑行道",s:"主要滑行道與連絡道",r:[
+  ["fac","L","北跑道北側的平行滑行道"],
+  ["fac","C（含 P1–P10 連絡道）","北跑道南側、靠機坪那一條"],
+  ["fac","Q（含 Q1–Q7）","航廈南側機坪外緣"],
+  ["fac","J（含 S1–S10 連絡道）","南跑道北側的平行滑行道"],
+  ["fac","N1–N11","北跑道與 C 滑行道之間的連絡滑行道"],
+  ["fac","草區編號","A、B、J、K、L 系列（例 A1-1、B3-1、J4-1）是草區代號，不是滑行道"]
+ ]},
+ {f:"車道",s:"官方圖例六種＋標示",r:[
+  ["fac","內交通道","管制區內、機坪側的主要車道（圖例桃紅色）"],
+  ["fac","外交通道","管制區外側車道（白色）"],
+  ["fac","遠端停機坪交通道／東北角停機坪交通道","通往 601–615、516–525 的專用道（粉色）"],
+  ["fac","勤務道","黃色，機坪作業車走的"],
+  ["fac","巡迴道","青色"],
+  ["fac","環場道","紫色，繞整個場區一圈；圖上 0 K、0.9 K、2 K、3.4 K、5.5 K、7.1 K、8.5 K、9.7 K、13 K 是里程牌"],
+  ["fac","穿越滑行道交通道","黑白格，車輛穿越滑行道的地方"],
+  ["fac","地下道／聯外道路","紅點＝地下道"]
+ ]},
+ {f:"設施",s:"官方圖例的設施符號",r:[
+  ["fac","AMD　航務處","(03) 306-3916"],
+  ["fac","SMR　場面搜索雷達","圖上兩處"],
+  ["fac","試車台 W／E","試W 在西側、試E 在東側"],
+  ["fac","駕駛許可證靠卡點","進出管制區刷證的地方"],
+  ["fac","氣象圍區／氣象圍區與 GP、左右定位台、PAPI","導航與氣象設施，禁止進入"],
+  ["fac","機場界圍","場區圍籬"]
+ ]},
+ {f:"消防",s:"五個消防分站",r:[
+  ["fac","消 N（北）","一航北側、加油站旁"],
+  ["fac","消 S（南）","南跑道南側"],
+  ["fac","消 W（西）","二航西側、D11 附近"],
+  ["fac","消 W(NEW)","三航西側、新站"],
+  ["fac","消 E（東）","二航南側、C10 附近"]
+ ]},
+ {f:"單位",s:"場區建築與廠商",r:[
+  ["fac","航廈","第一航廈、第二航廈、第三航廈、塔臺"],
+  ["fac","貨運／倉儲","華儲、長榮倉儲（含東北分站）、航郵中心、長榮保稅、星宇保稅、桃園航空貨運園區"],
+  ["fac","維修棚廠","長榮航太、長榮四棚、華航（華航園區）、臺飛、星宇"],
+  ["fac","其他","機場油庫、加油站、污水處理廠、焚化爐"]
+ ]}
+];
+function airList(){
+ return AIRL.map(function(fo,i){
+  var rows=fo.r.map(function(r){
+   return '<div class="row'+(r[3]?" me-row":"")+'"><span class="kd '+r[0]+'">'+KN[r[0]]+'</span>'+
+    '<span class="rw"><b>'+esc(r[1])+'</b>'+(r[2]?'<s>'+esc(r[2])+'</s>':"")+'</span></div>';
+  }).join("");
+  return '<div class="fl'+(i<2?" open":"")+'" id="flair'+i+'"><button onclick="tog(\'flair'+i+'\')">'+
+   '<span class="flv" style="flex:0 0 58px;font-size:13px">'+esc(fo.f)+'</span><span class="fln">'+esc(fo.s)+
+   '<s>'+fo.r.length+' 項</s></span><span class="flc">▾</span></button><div class="flbody">'+rows+'</div></div>';
+ }).join("");
+}
+
 /* ═══════════ 畫面 ═══════════ */
-var TABS=[["t2","二航廈 · 我們"],["t1","一航廈"],["t3","三航 北廊廳"]];
+var TABS=[["t2","二航廈 · 我們"],["t1","一航廈"],["t3","三航 北廊廳"],["air","地勤 · 全區配置"]];
 var cur=location.hash.replace("#","")||"t2";
-if(!FL[cur])cur="t2";
+if(!FL[cur]&&cur!=="air")cur="t2";
 
 function flowHTML(k){
  if(!FLOW[k])return "";
@@ -531,6 +731,23 @@ function render(){
  }).join("");
 
  var h="";
+ if(cur==="air"){
+  h+='<section><div class="sh"><b>全區配置圖</b><i>兩條跑道 · 機坪號碼 · 滑行道 · 消防分站</i></div>'+
+   '<div class="fitbar"><button id="bnair" class="on" onclick="fit(\'air\',false)">原尺寸</button>'+
+   '<button id="bfair" onclick="fit(\'air\',true)">全圖</button><span>手指左右滑</span></div>'+
+   '<div class="sheet" id="sheetair"><div class="scroll">'+airSVG()+'</div></div>'+
+   '<div class="lg">'+[["靠橋停機坪",AC.bridge],["遠端停機坪",AC.remote],["貨機停機坪",AC.cargo],
+     ["過夜／維修停機坪",AC.night],["跑道",AC.rw],["草區",AC.grass],["滑行道",AC.tw],
+     ["環場道",AC.ring],["消防分站",AC.fire],["接駁候機室",AC.svc]].map(function(a){
+     return '<span><i style="background:'+a[1]+';border:1px solid #2b2b2b"></i>'+a[0]+'</span>';}).join("")+'</div>'+
+   '<div class="note">左邊是西（05L／05R 端），右邊是東（23R／23L 端）。航廈由西往東：三航 → 二航 → 塔臺 → 一航。'+
+   '北排靠橋機位 D18–D11（三航北廊廳）→ D10–D1（二航）→ A9–A1（一航）；南排 C10–C1（二航）→ B9–B1（一航）。'+
+   '<b style="color:#ffc53d">這是簡化重繪，正式地面作業一律以官方全區配置圖為準</b>（115 年 3 月 2 日修訂版，本圖僅供地面作業使用 For Ground Operations Only）。'+'<br><a href="https://www.taoyuanairport.com.tw/api/imagecrop/fileid/1E52490A-BE12-F111-BC22-0050569094FE" target="_blank" rel="noopener" style="color:#ffc53d;border-bottom:1px solid #7a5c12">開啟官方原圖 PDF →</a></div></section>';
+  h+='<section><div class="sh"><b>圖例說明</b><i>點分類展開</i></div>'+airList()+'</section>';
+  document.getElementById("view").innerHTML=h;
+  window.scrollTo(0,0);
+  return;
+ }
  if(MAP[cur]){
   h+='<section><div class="sh"><b>平面圖</b><i>照公司平面圖的方位重畫 · 左右滑動看全部</i></div>'+
    '<div class="fitbar"><button id="bn'+cur+'" class="on" onclick="fit(\''+cur+'\',false)">原尺寸</button>'+
@@ -550,7 +767,7 @@ function render(){
  window.scrollTo(0,0);
 }
 function go(k){cur=k;location.hash=k;render();}
-window.addEventListener("hashchange",function(){var k=location.hash.replace("#","");if(FL[k]&&k!==cur){cur=k;render();}});
+window.addEventListener("hashchange",function(){var k=location.hash.replace("#","");if((FL[k]||k==="air")&&k!==cur){cur=k;render();}});
 render();
 </script>
 </body>
