@@ -10,7 +10,7 @@
  --ground:#05070a;--card:#0b1019;--inkSoft:#161e29;--line:#1b2431;--edge:#2a3545;
  --ink:#e8edf3;--sub:#8b94a1;--gold:#ffc53d;--goldLine:#7a5c12;
  --t2:#00efd4;--t1:#ff4d7d;
- --plan:#0b1019;--planL:#2a3545;
+ --plan:#ffffff;--planL:#cbd3dd;
  --cut:10px;
  --mono:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Heiti TC",sans-serif;
 }
@@ -48,7 +48,7 @@ section{margin:16px 0 0}
 .note{color:var(--sub);font-size:11.5px;line-height:1.7;border-left:1px solid var(--edge);padding-left:9px;margin:9px 0 0}
 
 /* ── 手繪紙張 ── */
-.sheet{background:var(--plan);border:1px solid var(--edge);padding:0;overflow:hidden}
+.sheet{background:var(--plan);border:1px solid var(--planL);padding:0;overflow:hidden}
 .scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .scroll svg{display:block}
 .scroll svg text{font-family:var(--mono)}
@@ -351,7 +351,7 @@ var KN={eat:"吃",buy:"買",fac:"設施",us:"我們"};
 var PC={us:["#ffe09a","#8a6a10","#3a2c04"],buy:["#f9d8e2","#a4435f","#5a1f30"],
         eat:["#fde0c4","#a8601f","#5c3210"],fac:["#d4e6f8","#2f5d8f","#16314d"]};
 
-/* ═══════════ 樓層平面圖 ═══════════ */
+/* ═══════════ 樓層平面圖（白底） ═══════════ */
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function tw(s){var w=0;for(var i=0;i<s.length;i++){w+=s.charCodeAt(i)>255?10.6:5.9;}return w;}
 function twf(s,sz){var w=0;for(var i=0;i<s.length;i++){w+=s.charCodeAt(i)>255?sz:sz*0.56;}return w;}
@@ -360,234 +360,290 @@ function fitT(t,maxw,sz,min){var z=sz;
  if(twf(t,z)>maxw){while(t.length>1&&twf(t+"…",z)>maxw)t=t.slice(0,-1);t+="…";}
  return [t,z];}
 
-/* 版面格線（每一層都一樣，方便上下層對照） */
-var GW=1000,GH=680,GN=36,GS=622;
-var PNB=[50,74,900,120],CTB=[50,206,900,276],PSB=[50,494,900,120];
-var R1=212,R2=266,R3=320,R4=374,R5=428,RH=48;
+/* 版面格線（每層一樣，方便上下層對照） */
+var GW=1000,GH=752,GN=38,GS=700;
+var PNB=[50,72,900,152],CTB=[50,232,900,300],PSB=[50,546,900,152];
+var CN=[56,78,888,28],CC=[56,498,888,28],CS=[56,660,888,28];
+var R1=238,R2=290,R3=342,R4=394,R5=446,RH=48;
 function F(y,t,u,k){return [56,y,888,RH,t,u,k];}
-function Ha(y,t,u,k){return [56,y,416,RH,t,u,k];}
-function Hb(y,t,u,k){return [528,y,416,RH,t,u,k];}
+function Ha(y,t,u,k){return [56,y,406,RH,t,u,k];}
+function Hb(y,t,u,k){return [518,y,426,RH,t,u,k];}
 function Ta(y,t,u,k){return [56,y,284,RH,t,u,k];}
 function Tb(y,t,u,k){return [358,y,284,RH,t,u,k];}
 function Tc(y,t,u,k){return [660,y,284,RH,t,u,k];}
-function PNf(t,u,k){return [56,80,888,108,t,u,k];}
-function PSf(t,u,k){return [56,500,888,108,t,u,k];}
-function PNa(x,w,t,u,k){return [x,80,w,52,t,u,k];}
-function PNb(x,w,t,u,k){return [x,136,w,52,t,u,k];}
-function PSa(x,w,t,u,k){return [x,500,w,52,t,u,k];}
-function PSb(x,w,t,u,k){return [x,556,w,52,t,u,k];}
+function N1(t,u,k){return [56,112,888,50,t,u,k];}
+function N2(t,u,k){return [56,166,888,50,t,u,k];}
+function S1(t,u,k){return [56,552,888,50,t,u,k];}
+function S2(t,u,k){return [56,606,888,50,t,u,k];}
+function na(x,w,t,u,k){return [x,112,w,50,t,u,k];}
+function nb(x,w,t,u,k){return [x,166,w,50,t,u,k];}
+function sa(x,w,t,u,k){return [x,552,w,50,t,u,k];}
+function sb(x,w,t,u,k){return [x,606,w,50,t,u,k];}
+var Q=[56,280,504,728],QW=[212,212,212,216],TH=[56,358,660];
 
 var FP={
  t2:{name:"第二航廈",tagN:"D",tagS:"C",sideN:"北側 · 采盟",sideS:"南側 · 昇恆昌（我們）",
   gN:["D10","D9","D8","D7","D6","D5","D4","D3","D2","D1"],
   gS:["C10","C9","C8","C7","C6","C5","C4","C3","C2","C1"],
   floors:[
-  {f:"5F",s:"觀景台 · 管制區外",zone:"管制區外",gate:0,z:[
-   PNf("北側 觀景台","免安檢・看得到停機坪","fac"),
-   PSf("南側 觀景台","免安檢","fac"),
-   F(R1,"5F 商場（管制區外）","觀景台周邊文創小物・茶飲咖啡","out"),
-   Ta(R2,"7-ELEVEN","24 小時","buy"),Tb(R2,"全家便利商店","24 小時","buy"),Tc(R2,"康是美","24 小時","buy"),
-   Ta(R3,"金仙滷肉飯","","eat"),Tb(R3,"富山黑拉麵","","eat"),Tc(R3,"誠屋拉麵","","eat"),
-   Ta(R4,"客意比薩．烤雞","","eat"),Tb(R4,"旺德福快餐","","eat"),Tc(R4,"星巴克","","eat"),
-   Ha(R5,"町草休行館（膠囊旅館）","管制區外・24 小時・以小時計","fac"),
-   Hb(R5,"充電座位","南北兩側超商周邊","fac")]},
-  {f:"4F",s:"貴賓室 · 美食街（管制區內）",zone:"管制區內",gate:0,z:[
-   PNf("北側 機場體驗區","免費・06:00–24:00・免刷卡免預約","fac"),
-   PSf("貴賓室區","長榮航空 4 間・中華航空・環亞・東方宇逸（實際位置依航空公司）","fac"),
+  {f:"5F",s:"觀景台 · 管制區外",zone:"管制區外",gate:0,corN:"5F 北側走道",corC:"5F 中央走道",corS:"5F 南側走道",z:[
+   N1("5F 北側 觀景台","免安檢・看得到停機坪","fac"),
+   nb(TH[0],284,"7-ELEVEN","24 小時","buy"),nb(TH[1],284,"全家便利商店","24 小時","buy"),
+   nb(TH[2],284,"康是美","24 小時","buy"),
+   F(R1,"5F 商場（管制區外）","觀景台周邊文創小物・茶飲咖啡・昇恆昌商品區","out"),
+   Ta(R2,"客意比薩．烤雞","","eat"),Tb(R2,"旺德福快餐","","eat"),Tc(R2,"星巴克","","eat"),
+   Ha(R3,"町草休行館（膠囊旅館）","管制區外・24 小時・以小時計","fac"),
+   Hb(R3,"充電座位","南北兩側超商周邊","fac"),
+   F(R4,"這一層不用過安檢","送機的人、接機的人都可以上來","out"),
+   sa(TH[0],284,"金仙滷肉飯","","eat"),sa(TH[1],284,"富山黑拉麵","","eat"),sa(TH[2],284,"誠屋拉麵","","eat"),
+   S2("5F 南側 觀景台","免安檢","fac")]},
+  {f:"4F",s:"貴賓室 · 美食街（管制區內）",zone:"管制區內",gate:0,corN:"4F 北側走道",corC:"美食街走道",corS:"4F 南側走道",z:[
+   N1("北側 機場體驗區","免費・06:00–24:00・免刷卡免預約","fac"),
+   nb(Q[0],QW[0],"長榮航空 貴賓室","4 間","fac"),nb(Q[1],QW[1],"中華航空 貴賓室","","fac"),
+   nb(Q[2],QW[2],"環亞 貴賓室","","fac"),nb(Q[3],QW[3],"東方宇逸 貴賓室","","fac"),
    F(R1,"4 樓美食街","過出境證照查驗後，左方手扶梯上樓（公司平面圖的「4 樓美食街」）","us"),
    Ta(R2,"老董牛肉麵","","eat"),Tb(R2,"林東芳牛肉麵","","eat"),Tc(R2,"雙月","","eat"),
-   Ta(R3,"萬芳冰室","","eat"),Tb(R3,"吉豚屋","","eat"),Tc(R3,"KiKi 麵","","eat"),
-   Ta(R4,"興波咖啡","","eat"),Tb(R4,"春水堂","","eat"),Tc(R4,"Godiva Café","","eat"),
-   Ta(R5,"麥當勞・摩斯・漢堡王","","eat"),Tb(R5,"吳姳麵館・咖博館・豆豆里","","eat"),
-   Tc(R5,"采盟免稅商店－小南門","","buy")]},
-  {f:"3F",s:"出境報到 · 管制區免稅",zone:"陸側→管制區",gate:1,z:[
-   PNa(56,284,"D10–D7　采盟","台灣特色食品特產館 D7–D9・運動潮流 D6–D8","buy"),
-   PNa(358,284,"D6–D4　采盟","菸酒雪茄專賣館・Jo Malone D5・采盟服務台／提貨 D5","buy"),
-   PNa(660,284,"D3–D1　采盟","中央綜合美妝・時尚精品配件 D1–D5","buy"),
-   PNb(56,284,"D7 Bar","","eat"),
-   PNb(358,284,"D3 Bar","","eat"),
-   PNb(660,284,"D3 電競區・D2 桃花源圖書館","按摩椅在 D2（向免稅店拿代幣）・D1 哺乳室","fac"),
-   F(R1,"出境報到大廳　1–26 號櫃台","陸側・管制區外","out"),
-   F(R2,"安檢 → 出境證照查驗","","ctl"),
-   Ha(R3,"臺灣銀行 換匯","05:30–22:20","fac"),
-   Hb(R3,"中央免稅大道","GUCCI 櫃・昇恆昌預購提貨櫃檯","buy"),
-   Ha(R4,"員工餐廳（D9）・SD 辦公室（D8）","感應卡片開門","us"),
-   Hb(R4,"SF 辦公室（D5）・手扶梯上 4 樓美食街","","us"),
-   Ha(R5,"健身房・淋浴間","管制區內・淋浴每次 15 分鐘要自備毛巾","fac"),
-   Hb(R5,"充電","出境大廳北側 1 號櫃、南側 22 號櫃旁","fac"),
-   PSa(56,284,"C10-1 景觀休憩區","按摩椅・春池琉璃體驗池","fac"),
-   PSa(358,284,"C6–C5 候機設施","森林樂園（兒童）・哺乳室・平躺躺椅・C5 飛閱候機室","fac"),
-   PSa(660,284,"C3 街口食趣 美食區","林聰明沙鍋魚頭・智能點餐機在 C7 前","us"),
-   PSb(56,230,"台灣好滋味伴手禮","C7–C8 長廊","buy"),
-   PSb(296,150,"客服櫃台","C7–C6","us"),
-   PSb(456,200,"旗艦美妝香氛","C 區中央大道","buy"),
-   PSb(666,278,"昇恆昌精品街 C1–C6","Hello Kitty C3・菸酒尊榮旗艦店","buy")],
-   strip:[480,320,40,156,"精品長廊"]},
-  {f:"2F",s:"★ 入境 · 行李提領（我們的店在這層）",zone:"管制區內",gate:1,gdim:1,z:[
-   PNf("2F 入境通道（北側 D 區）","從 D 區登機門下來・管制區電車在 D5 附近","ctl"),
-   PSf("2F 入境通道（南側 C 區）","從 C 區登機門下來・管制區電車在 C6 附近","ctl"),
+   Ta(R3,"萬芳冰室","","eat"),Tb(R3,"豆豆里 DODOLI","","eat"),Tc(R3,"吳姳麵館","出發大廳 4 樓","eat"),
+   Ta(R4,"興波咖啡","","eat"),Tb(R4,"春水堂","","eat"),Tc(R4,"星巴克","","eat"),
+   Ta(R5,"吉豚屋・KiKi 麵","","eat"),Tb(R5,"Godiva Café・Jamba Juice","","eat"),
+   Tc(R5,"采盟免稅商店－小南門","","buy"),
+   sa(TH[0],284,"麥當勞","","eat"),sa(TH[1],284,"摩斯漢堡","","eat"),sa(TH[2],284,"漢堡王","","eat"),
+   S2("咖博館 Coffee Museum・Wing Café　／　淋浴間","淋浴每次 15 分鐘・要自備毛巾","eat")]},
+  {f:"3F",s:"出境報到 · 管制區免稅",zone:"陸側→管制區",gate:1,
+   corN:"D 區走道（登機門在外側）",corC:"中央大道",corS:"C 區走道（登機門在外側）",
+   strip:[466,232,48,300,"精品長廊"],z:[
+   na(Q[0],QW[0],"D10–D9　采盟","台灣特色食品特產館 D7–D9","buy"),
+   na(Q[1],QW[1],"D8–D7　采盟","運動潮流 D6–D8・D7 Bar","buy"),
+   na(Q[2],QW[2],"D6–D5　采盟","菸酒雪茄專賣館・Jo Malone D5","buy"),
+   na(Q[3],QW[3],"D4–D1　采盟","中央綜合美妝・時尚精品配件 D1–D5","buy"),
+   nb(Q[0],QW[0],"D5 采盟服務台／提貨","","buy"),
+   nb(Q[1],QW[1],"D3 Bar・D3 電競體驗區","","fac"),
+   nb(Q[2],QW[2],"D2 桃花源圖書館","按摩椅在 D2（向免稅店拿代幣）","fac"),
+   nb(Q[3],QW[3],"D1 哺乳室","","fac"),
+   Ha(R1,"出境報到大廳　1–26 號櫃台","陸側・管制區外","out"),
+   Hb(R1,"安檢 → 出境證照查驗","","ctl"),
+   Ha(R2,"臺灣銀行 換匯","05:30–22:20","fac"),
+   Hb(R2,"中央免稅大道","GUCCI 櫃・昇恆昌預購提貨櫃檯","buy"),
+   Ha(R3,"員工餐廳（D9）・SD 辦公室（D8）","感應卡片開門","us"),
+   Hb(R3,"SF 辦公室（D5）・手扶梯上 4 樓美食街","","us"),
+   Ha(R4,"健身房・淋浴間","管制區內","fac"),
+   Hb(R4,"充電","出境大廳北側 1 號櫃、南側 22 號櫃旁","fac"),
+   Ha(R5,"3F 出發區 餐飲","VEGE CREEK 蔬河・小王煮瓜・馬祖新村・洪祖師擔仔麵","eat"),
+   Hb(R5,"3F 出發區 餐飲","VWI COFFEE BAR・樂沐糕餅舖・星巴克・雲象泰式・好好吃大餛飩","eat"),
+   sa(Q[0],QW[0],"C10-1 景觀休憩區","按摩椅・春池琉璃體驗池","fac"),
+   sa(Q[1],QW[1],"台灣好滋味伴手禮","C7–C8 長廊","buy"),
+   sa(Q[2],QW[2],"C6–C5 候機設施","森林樂園・哺乳室・平躺躺椅・C5 飛閱候機室","fac"),
+   sa(Q[3],QW[3],"旗艦美妝香氛","C 區中央大道・Hello Kitty 在 C3","buy"),
+   sb(Q[0],QW[0],"客服櫃台","C7–C6","us"),
+   sb(Q[1],QW[1],"C3 街口食趣 美食區","林聰明沙鍋魚頭","us"),
+   sb(Q[2],QW[2],"智能點餐機","C7 候機室前・只收信用卡","eat"),
+   sb(Q[3],QW[3],"昇恆昌精品街 C1–C6","菸酒尊榮旗艦店","buy")]},
+  {f:"2F",s:"★ 入境 · 行李提領（我們的店在這層）",zone:"管制區內",gate:1,gdim:1,
+   corN:"D 區入境走道",corC:"行李提領區走道",corS:"C 區入境走道",z:[
+   N1("2F 入境通道（北側 D 區）","從 D1–D10 下機・管制區電車在 D5 附近","ctl"),
+   N2("沿走道往中央 → 證照查驗","","out"),
    F(R1,"證照查驗","","ctl"),
    Ha(R2,"北側（D 側）采盟","入境商品服務中心","buy"),
    Hb(R2,"南側（C 側）昇恆昌　★ 我們的店","入境免稅菸酒 ／ 提貨","us"),
    F(R3,"行李提領區　行李轉盤","","fac"),
-   F(R4,"臺灣銀行 24 小時外幣兌換","海關前","fac"),
-   F(R5,"海　關","出海關後下到 1F 接機大廳","ctl")]},
-  {f:"1F",s:"接機大廳",zone:"管制區外",gate:0,z:[
-   PNf("北側","租車櫃台在接機大廳北側","out"),
-   PSf("南側","誠盟（秘製乾拌麵）在南側入境大廳","eat"),
+   Ha(R4,"臺灣銀行 24 小時外幣兌換","海關前","fac"),
+   Hb(R4,"伴手禮大街","管制區外・往出境大廳手扶梯旁","buy"),
+   F(R5,"海　關","出海關後下到 1F 接機大廳","ctl"),
+   S1("沿走道往中央 → 證照查驗","","out"),
+   S2("2F 入境通道（南側 C 區）","從 C1–C10 下機・管制區電車在 C6 附近","ctl")]},
+  {f:"1F",s:"接機大廳",zone:"管制區外",gate:0,corN:"北側走道",corC:"接機大廳走道",corS:"南側走道",z:[
+   N1("北側　租車櫃台","接機大廳北側","out"),
+   nb(TH[0],284,"兆豐銀行外幣兌換","24 小時","fac"),nb(TH[1],284,"電信櫃台","","fac"),
+   nb(TH[2],284,"行李寄存櫃台","24 小時","fac"),
    F(R1,"1F 接機大廳","從 2F 海關出來就是這裡","out"),
-   Ta(R2,"兆豐銀行外幣兌換","24 小時","fac"),Tb(R2,"電信櫃台","","fac"),Tc(R2,"行李寄存櫃台","24 小時","fac"),
-   Ta(R3,"觀光署旅客服務台","05:30–24:00","fac"),Tb(R3,"國光客運櫃台","07:30–22:20","fac"),
-   Tc(R3,"計程車","26 號門對面","fac"),
-   Ta(R4,"港苑","","eat"),Tb(R4,"夢咖啡","","eat"),Tc(R4,"淋浴間","1F 抵達區","fac"),
-   F(R5,"陸側　客運巴士候車區 ／ 往 B2 機捷 A13","","out")]},
-  {f:"B2",s:"機捷 A13 · 美食街（管制區外）",zone:"管制區外",gate:0,z:[
-   PNf("機捷 A13 站","到台北車站直達約 39 分鐘","fac"),
-   PSf("銀行分行 ／ 充電座位","充電在麥當勞美食街一帶","fac"),
+   Ta(R2,"觀光署旅客服務台","05:30–24:00","fac"),Tb(R2,"國光客運櫃台","07:30–22:20","fac"),
+   Tc(R2,"計程車","26 號門對面","fac"),
+   F(R3,"陸側　客運巴士候車區 ／ 往 B2 機捷 A13","","out"),
+   Ha(R4,"淋浴間","1F 抵達區","fac"),Hb(R4,"接機人等候區","入境大廳出口","out"),
+   sa(TH[0],284,"港苑","","eat"),sa(TH[1],284,"夢咖啡","","eat"),
+   sa(TH[2],284,"誠盟（秘製乾拌麵）","南側入境大廳","eat"),
+   S2("南側　入境大廳","","out")]},
+  {f:"B2",s:"機捷 A13 · 美食街（管制區外）",zone:"管制區外",gate:0,corN:"機捷連通走道",corC:"美食街走道",corS:"座位區走道",z:[
+   N1("機捷 A13 站","到台北車站直達約 39 分鐘","fac"),
+   nb(TH[0],284,"銀行分行","","fac"),nb(TH[1],284,"充電座位","麥當勞美食街一帶","fac"),
+   nb(TH[2],284,"往 1F 接機大廳","","out"),
    F(R1,"B2 美食街（管制區外）","","out"),
    Ta(R2,"麥當勞","24 小時","eat"),Tb(R2,"星巴克","","eat"),Tc(R2,"大師兄銷魂麵舖","","eat"),
    Ta(R3,"義美見學餐廳","","eat"),Tb(R3,"洪祖師擔仔麵","","eat"),Tc(R3,"大河屋","燒肉丼・串燒","eat"),
    Ta(R4,"蜀羊一碗小羊肉","","eat"),Tb(R4,"小南門","豆花・甜品","eat"),Tc(R4,"日春木瓜牛奶","","eat"),
-   Ta(R5,"COMEBUYTEA・富山黑拉麵","","eat"),Tb(R5,"菘韓館・IMEI tatabear","","eat"),
-   Tc(R5,"皇家傳承牛肉麵","週一～週六","eat")]}
+   Ta(R5,"COMEBUYTEA","","eat"),Tb(R5,"富山黑拉麵","","eat"),Tc(R5,"菘韓館","","eat"),
+   sa(56,416,"IMEI tatabear 現烘烘焙房","","eat"),
+   sa(528,416,"皇家傳承牛肉麵","週一～週六","eat"),
+   S2("B2 美食街 座位區","","out")]}
  ]},
  t1:{name:"第一航廈",tagN:"A",tagS:"B",sideN:"北側",sideS:"南側",
   gN:["A9","A8","A7","A6","A5","A4","A3"],
   gS:["B9","B8","B7","B6","B5","B4","B3"],
   floors:[
-  {f:"4F",s:"貴賓室",zone:"管制區內",gate:0,z:[
-   PNf("貴賓室","環亞・中華航空・星宇航空・國泰航空","fac"),
-   PSf("—","查到的資料只列出貴賓室，其他 4F 設施未提供","out"),
+  {f:"4F",s:"貴賓室",zone:"管制區內",gate:0,corN:"4F 走道",corC:"4F 中央走道",corS:"4F 走道",z:[
+   N1("4F 貴賓室區（管制區內）","","fac"),
+   nb(Q[0],QW[0],"環亞 貴賓室","","fac"),nb(Q[1],QW[1],"中華航空 貴賓室","","fac"),
+   nb(Q[2],QW[2],"星宇航空 貴賓室","","fac"),nb(Q[3],QW[3],"國泰航空 貴賓室","","fac"),
    F(R1,"4F 管制區內","","ctl"),
-   F(R3,"環亞貴賓室 D 區","24 小時（資料來源寫法，實際位置以現場為準）","fac")]},
-  {f:"3F",s:"安檢 · 出境管制區（全區昇恆昌）",zone:"陸側→管制區",gate:1,z:[
-   PNa(56,888,"A 區長廊　昇恆昌","Jo Malone（A6 對面）・台灣好滋味・菸酒專賣・Powerport 3C（近 A4／A7）","buy"),
-   PNb(56,284,"YP 香化","A 區（北側）","us"),
-   PNb(358,284,"餐廳 BISTRO.D","靠 A6","us"),
-   PNb(660,284,"A7 景觀電子圖書室","Yo Kai Express 拉麵販賣機","fac"),
-   Ha(R1,"3F 管制區外 餐飲","星巴克・摩斯・翰林茶館・臻好食客棧・金色三麥 等","eat"),
+   F(R3,"查到的資料只列出貴賓室，其他 4F 設施未提供","有拍到或知道的再跟我說，我補上去","out"),
+   S2("—","","out")]},
+  {f:"3F",s:"安檢 · 出境管制區（全區昇恆昌）",zone:"陸側→管制區",gate:1,
+   corN:"A 區長廊走道（登機門在外側）",corC:"中央大道",corS:"B 區長廊走道（登機門在外側）",z:[
+   N1("A 區長廊　昇恆昌","Jo Malone（A6 對面）・台灣好滋味・菸酒專賣・Powerport 3C（近 A4／A7）","buy"),
+   nb(Q[0],QW[0],"YP 香化","A 區（北側）","us"),
+   nb(Q[1],QW[1],"餐廳 BISTRO.D","靠 A6","us"),
+   nb(Q[2],QW[2],"A7 景觀電子圖書室","Yo Kai Express 拉麵販賣機","fac"),
+   nb(Q[3],QW[3],"昇恆昌商品服務中心","提貨・近 A6","buy"),
+   Ha(R1,"3F 管制區外 餐飲","星巴克・摩斯漢堡・翰林茶館・臻好食客棧","eat"),
    Hb(R1,"安檢 → 出境證照查驗","1F 報到後上 3F","ctl"),
    Ha(R2,"綜合美妝香氛大道","出境中央通道・過安檢正前方","buy"),
    Hb(R2,"國際頂級精品專賣店","中央精品區 → A／B 側連通道","buy"),
    Ha(R3,"珠寶腕錶世界","出境中央大道兩側","buy"),
    Hb(R3,"台灣醫美保養專區・史博館文創","中央美妝區旁／中央走道旁","buy"),
-   Ta(R4,"昇恆昌商品服務中心","提貨・近 A6 或近 B5","buy"),
-   Tb(R4,"北區教室","A6 附近・樂高店對面・感應卡片開門下樓","us"),
-   Tc(R4,"北區辦公室","在北區教室隔壁","us"),
+   Ta(R4,"北區教室","A6 附近・樂高店對面・感應卡片開門下樓","us"),
+   Tb(R4,"北區辦公室","在北區教室隔壁","us"),
+   Tc(R4,"B5 教室","感應卡片開門下樓","us"),
    Ta(R5,"南區大教室／小教室","B7 附近・小教室在咖啡店隔壁","us"),
-   Tb(R5,"B5 教室","感應卡片開門下樓","us"),
-   Tc(R5,"南區辦公室・會議室 A／B","B4 附近","us"),
-   PSa(56,284,"YQ 香化","B 區（南側）","us"),
-   PSa(358,284,"餐廳 BISTRO.D","靠 B4 候機室","us"),
-   PSa(660,284,"B4 候機室","龜記茗品・Hómee Rice・漢堡王","eat"),
-   PSb(56,888,"B 區長廊　昇恆昌","台灣好滋味・菸酒專賣・Powerport 3C・商品服務中心（近 B5）","buy")]},
-  {f:"2F",s:"入境 · 行李提領",zone:"管制區內",gate:1,gdim:1,z:[
-   PNf("2F 入境通道（北側 A 區）","管制區電車在 A7 附近","ctl"),
-   PSf("2F 入境通道（南側 B 區）","管制區電車在 B6 附近","ctl"),
+   Tb(R5,"南區辦公室・會議室 A／B","B4 附近","us"),
+   Tc(R5,"3F 出發區 餐飲","金色三麥・illy・Gontran Cherrier・hómee KITCHEN・樂沐糕餅舖","eat"),
+   sa(Q[0],QW[0],"YQ 香化","B 區（南側）","us"),
+   sa(Q[1],QW[1],"餐廳 BISTRO.D","靠 B4 候機室","us"),
+   sa(Q[2],QW[2],"B4 候機室","龜記茗品・Hómee Rice・漢堡王","eat"),
+   sa(Q[3],QW[3],"昇恆昌商品服務中心","提貨・近 B5","buy"),
+   S2("B 區長廊　昇恆昌","台灣好滋味・菸酒專賣・Powerport 3C","buy")]},
+  {f:"2F",s:"入境 · 行李提領",zone:"管制區內",gate:1,gdim:1,
+   corN:"A 區入境走道",corC:"行李提領區走道",corS:"B 區入境走道",z:[
+   N1("2F 入境通道（北側 A 區）","從 A3–A9 下機・管制區電車在 A7 附近","ctl"),
+   N2("沿走道往中央 → 證照查驗","","out"),
    F(R1,"證照查驗","","ctl"),
    F(R2,"行李提領區　行李轉盤","","fac"),
    F(R3,"昇恆昌 入境免稅菸酒 ／ 提貨","行李轉盤前","us"),
    F(R4,"臺灣銀行 24 小時外幣兌換","海關前","fac"),
-   F(R5,"海　關","出海關後就是 1F 接機大廳","ctl")]},
-  {f:"1F",s:"出境報到 · 接機大廳",zone:"管制區外",gate:0,z:[
-   PNf("北側","租車櫃台","out"),
-   PSf("南側","租車櫃台","out"),
+   F(R5,"海　關","出海關後就是 1F 接機大廳","ctl"),
+   S1("沿走道往中央 → 證照查驗","","out"),
+   S2("2F 入境通道（南側 B 區）","從 B3–B9 下機・管制區電車在 B6 附近","ctl")]},
+  {f:"1F",s:"出境報到 · 接機大廳",zone:"管制區外",gate:0,corN:"北側走道",corC:"大廳走道",corS:"南側走道",z:[
+   N1("北側　租車櫃台","","out"),
+   nb(TH[0],284,"臺灣銀行／兆豐銀行櫃台","","fac"),nb(TH[1],284,"電信櫃台","接機大廳","fac"),
+   nb(TH[2],284,"行李寄存櫃台","","fac"),
    F(R1,"出境報到大廳　1–12 號櫃台","","out"),
    F(R2,"接機大廳","","out"),
-   Ta(R3,"臺灣銀行／兆豐銀行櫃台","","fac"),Tb(R3,"電信櫃台","接機大廳","fac"),
-   Tc(R3,"行李寄存櫃台","","fac"),
-   Ta(R4,"觀光署旅客服務台","07:00–23:30","fac"),Tb(R4,"計程車","西側 12 號門","fac"),
-   Tc(R4,"微熱山丘","出境大廳・管制區外","buy"),
-   Ta(R5,"SUBWAY","","eat"),Tb(R5,"kafeD 咖啡滴","入境大廳","eat"),
-   Tc(R5,"往 B1 機捷 A12","","fac")]},
-  {f:"B1",s:"機捷 A12 · 美食街（管制區外）",zone:"管制區外",gate:0,z:[
-   PNf("機捷 A12 站","","fac"),
-   PSf("醫療中心 ／ 國光客運櫃台","客運櫃台 24 小時","fac"),
+   Ta(R3,"觀光署旅客服務台","07:00–23:30","fac"),Tb(R3,"計程車","西側 12 號門","fac"),
+   Tc(R3,"微熱山丘","出境大廳・管制區外","buy"),
+   Ta(R4,"SUBWAY","","eat"),Tb(R4,"kafeD 咖啡滴","入境大廳","eat"),
+   Tc(R4,"往 B1 機捷 A12","","fac"),
+   S2("南側　租車櫃台","","out")]},
+  {f:"B1",s:"機捷 A12 · 美食街（管制區外）",zone:"管制區外",gate:0,corN:"機捷連通走道",corC:"美食街走道",corS:"座位區走道",z:[
+   N1("機捷 A12 站","","fac"),
+   nb(TH[0],284,"國光客運櫃台","24 小時","fac"),nb(TH[1],284,"醫療中心","","fac"),
+   nb(TH[2],284,"7-ELEVEN","24 小時","buy"),
    F(R1,"B1 美食街（管制區外・機捷站旁）","","out"),
-   Ta(R2,"7-ELEVEN","24 小時","buy"),Tb(R2,"漢堡王","","eat"),Tc(R2,"三商巧福","","eat"),
-   Ta(R3,"西雅圖咖啡","","eat"),Tb(R3,"一之軒時尚烘焙","","eat"),Tc(R3,"熱烈一番拉麵","","eat"),
-   Ta(R4,"Juice Bear 果汁吧","","eat"),Tb(R4,"韓讚閣","","eat"),Tc(R4,"麥記燒臘","","eat"),
-   Ha(R5,"異饌小廚","南洋風味・火鍋與套餐","eat"),
-   Hb(R5,"熊厚呷","鹽酥雞・炸物・珍奶・大腸包小腸","eat")]}
+   Ta(R2,"漢堡王","","eat"),Tb(R2,"三商巧福","","eat"),Tc(R2,"西雅圖咖啡","","eat"),
+   Ta(R3,"一之軒時尚烘焙","","eat"),Tb(R3,"熱烈一番拉麵","","eat"),Tc(R3,"Juice Bear 果汁吧","","eat"),
+   Ta(R4,"韓讚閣","","eat"),Tb(R4,"麥記燒臘","","eat"),Tc(R4,"異饌小廚","南洋風味・火鍋與套餐","eat"),
+   F(R5,"熊厚呷","鹽酥雞・炸物・珍奶・大腸包小腸","eat"),
+   S2("B1 美食街 座位區","","out")]}
  ]},
  t3:{name:"三航 北廊廳",tagN:"D",tagS:"",sideN:"D11–D18",sideS:"",
   gN:["D18","D17","D16","D15","D14","D13","D12","D11"],gS:[],
   floors:[
-  {f:"北廊廳",s:"D11–D18 · 從二航 D10 往前走",zone:"管制區內",gate:1,z:[
-   PNa(56,888,"北廊廳　8 個靠空橋登機口","報到、安檢、入境全部還是在二航廈辦","ctl"),
-   PNb(56,284,"滬品上海湯包","D15R 登機口前","eat"),
-   PNb(358,284,"興波咖啡","D13 外","eat"),
-   PNb(660,284,"星巴克・堡島漢堡","位置未標示","eat"),
+  {f:"北廊廳",s:"D11–D18 · 從二航 D10 往前走",zone:"管制區內",gate:1,
+   corN:"北廊廳走道（登機門在外側）",corC:"往二航廈連通走道",z:[
+   N1("北廊廳　8 個靠空橋登機口","報到、安檢、入境全部還是在二航廈辦","ctl"),
+   nb(Q[0],QW[0],"滬品上海湯包","D15R 登機口前","eat"),
+   nb(Q[1],QW[1],"興波咖啡","D13 外","eat"),
+   nb(Q[2],QW[2],"星巴克","位置未標示","eat"),
+   nb(Q[3],QW[3],"堡島漢堡","位置未標示","eat"),
    F(R1,"怎麼過來","二航廈 3F 過安檢與證照查驗後，從 D10 再往前走","ctl"),
-   F(R3,"入境","北廊廳下機的旅客，入境一樣回二航廈 2F 辦","ctl")]}
+   F(R2,"入境","北廊廳下機的旅客，入境一樣回二航廈 2F 辦","ctl")]}
  ]}
 };
 
-var ZC={us:["#241c08","#7a5c12","#ffc53d"],buy:["#26111a","#6e2b40","#ff8fb0"],
-        eat:["#24190d","#6b4620","#ffb974"],fac:["#10202e","#26496b","#7fc4ff"],
-        ctl:["#06231f","#0c5e54","#00efd4"],out:["#161e29","#2a3545","#c3cbd4"]};
-var ZN={us:"我們的據點",buy:"免稅・商店",eat:"餐飲",fac:"設施",ctl:"通關・管制",out:"管制區外"};
+var ZC={us:["#fff4d2","#b8860b","#6b4e05"],buy:["#fde6ef","#c2185b","#86123f"],
+        eat:["#ffeedc","#cf7a24","#874a0d"],fac:["#e2eefb","#2f6ea8","#17405f"],
+        ctl:["#d9f3ec","#0d8a74","#06564a"],out:["#eef1f5","#97a2b0","#44505f"]};
+var ZN={us:"我們的據點",buy:"免稅・商店",eat:"餐飲",fac:"設施",ctl:"通關・管制",out:"管制區外",cor:"走道"};
+ZC.cor=["#e4e9f0","#9aa5b3","#5d6875"];
 
 function floorSVG(tm,fi){
  var D=FP[tm],f=D.floors[fi],sh="",tx="";
  function R(x,y,w,h,fl,st,sw,dash){sh+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fl+'"'+
   (st?' stroke="'+st+'" stroke-width="'+(sw||1)+'"':'')+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';}
- function T(x,y,t,sz,c,a,b,ls){tx+='<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+
-  ' font-size="'+sz+'" fill="'+c+'"'+(b?' font-weight="700"':'')+(ls?' letter-spacing="'+ls+'"':'')+'>'+esc(t)+'</text>';}
+ function T(x,y,t,sz,c,a,b){tx+='<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+
+  ' font-size="'+sz+'" fill="'+c+'"'+(b?' font-weight="700"':'')+'>'+esc(t)+'</text>';}
+ function LN(x1,y1,x2,y2,c,w,d){sh+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'"'+(d?' stroke-dasharray="'+d+'"':'')+'/>';}
+ function AR(x,y,dir){ /* 走道方向箭頭 */
+  var d=dir>0?1:-1;
+  sh+='<path d="M'+(x)+' '+(y-4.5)+' L'+(x+7*d)+' '+y+' L'+x+' '+(y+4.5)+' Z" fill="#8d97a5"/>';}
  /* 底 */
- R(0,0,GW,GH,"#0b1019");
+ R(0,0,GW,GH,"#ffffff");
  /* 標題列 */
- R(0,0,GW,30,"#161e29");R(0,29,GW,1,"#2a3545");
+ R(0,0,GW,30,"#eef1f5");LN(0,30,GW,30,"#cbd3dd",1);
  var hx=18;
- T(hx,21,D.name,15,"#e8edf3",null,1);hx+=twf(D.name,15)+16;
- T(hx,21,f.f,16,"#ffc53d",null,1);hx+=twf(f.f,16)+16;
- var hs=fitT(f.s,GW-hx-120,11.5,9);
- T(hx,21,hs[0],hs[1],"#8b94a1");
- var zw=tw(f.zone)+18;
- R(GW-18-zw,6,zw,18,f.zone.indexOf("外")>=0?"#161e29":"#06231f","#2a3545",1);
- T(GW-18-zw/2,19,f.zone,10.5,f.zone.indexOf("外")>=0?"#8b94a1":"#00efd4","middle",1);
- /* 指廊外框 */
+ T(hx,21,D.name,15,"#1d2733",null,1);hx+=twf(D.name,15)+16;
+ T(hx,21,f.f,16,"#b8860b",null,1);hx+=twf(f.f,16)+16;
+ var hs=fitT(f.s,GW-hx-130,11.5,9);
+ T(hx,21,hs[0],hs[1],"#6b7683");
+ var zw=tw(f.zone)+18, out=f.zone.indexOf("外")>=0;
+ R(GW-18-zw,6,zw,18,out?"#eef1f5":"#d9f3ec",out?"#b7c0cc":"#0d8a74",1);
+ T(GW-18-zw/2,19,f.zone,10.5,out?"#5d6875":"#06564a","middle",1);
+ /* 外框 */
  function box(b,lab,side){
-  R(b[0],b[1],b[2],b[3],"#0f1620","#2a3545",1.2);
-  T(b[0]+6,b[1]-3,lab,10.5,"#5f6b7a");
-  if(side)T(b[0]+b[2]-6,b[1]-3,side,10.5,"#5f6b7a","end");
+  R(b[0],b[1],b[2],b[3],"#f7f9fb","#8c97a5",1.6);
+  T(b[0]+6,b[1]-4,lab,10.5,"#7b8796");
+  if(side)T(b[0]+b[2]-6,b[1]-4,side,10.5,"#7b8796","end");
  }
  if(D.gN.length)box(PNB,"北指廊　"+D.tagN+" 區",D.sideN);
  box(CTB,"中央大廳",f.zone);
  if(D.gS.length)box(PSB,"南指廊　"+D.tagS+" 區",D.sideS);
+ /* 走道 */
+ function corr(b,lab){
+  if(!lab)return;
+  R(b[0],b[1],b[2],b[3],"#e4e9f0","#b7c0cc",1.2);
+  var cy=b[1]+b[3]/2;
+  LN(b[0]+8,cy,b[0]+b[2]-8,cy,"#aeb8c4",1.2,"9 7");
+  [0.26,0.5,0.74].forEach(function(r){var x=b[0]+b[2]*r;AR(x-16,cy,-1);AR(x+16,cy,1);});
+  R(b[0]+8,b[1]+4,tw(lab)+14,b[3]-8,"#ffffff","#b7c0cc",1);
+  T(b[0]+15,cy+4,lab,10.5,"#5d6875",null,1);
+ }
+ if(D.gN.length)corr(CN,f.corN);
+ corr(CC,f.corC);
+ if(D.gS.length)corr(CS,f.corS);
+ /* 垂直長廊 */
+ if(f.strip){var st=f.strip;
+  R(st[0],st[1],st[2],st[3],"#e4e9f0","#b7c0cc",1.2);
+  LN(st[0]+st[2]/2,st[1]+8,st[0]+st[2]/2,st[1]+st[3]-8,"#aeb8c4",1.2,"9 7");
+  var cx=st[0]+st[2]/2;
+  st[4].split("").forEach(function(ch,i){T(cx,st[1]+40+i*18,ch,12,"#5d6875","middle",1);});
+  T(cx,st[1]+st[3]-14,"↕",13,"#8d97a5","middle",1);}
  /* 登機門 */
  function gates(arr,y,dim){
   if(!arr.length)return;
   var pitch=900/arr.length;
-  arr.forEach(function(g,i){var x=50+pitch*i, cw=Math.min(pitch-6,70), cx=x+pitch/2;
-   R(cx-cw/2,y,cw,24,dim?"#131a24":"#1b2431",dim?"#28323f":"#3c4a5c",1.1);
-   T(cx,y+16.5,g,12,dim?"#6b7686":"#e8edf3","middle",1);});
+  arr.forEach(function(g,i){var x=50+pitch*i,cw=Math.min(pitch-6,72),cx=x+pitch/2;
+   R(cx-cw/2,y,cw,24,dim?"#f2f4f7":"#dde4ec",dim?"#c9d1da":"#7b8796",1.2);
+   T(cx,y+16.5,g,12,dim?"#9aa5b3":"#1d2733","middle",1);});
  }
  if(f.gate){gates(D.gN,GN,f.gdim);gates(D.gS,GS,f.gdim);}
- if(f.gdim){T(GW-18,GH-10,"灰色的是 3F 登機門的對應位置（本層沒有登機門）",10,"#5f6b7a","end");}
- /* 長廊 */
- if(f.strip){var st=f.strip;
-  R(st[0],st[1],st[2],st[3],"#1a1408","#7a5c12",1.2);
-  var cx=st[0]+st[2]/2, cy=st[1]+14;
-  st[4].split("").forEach(function(ch,i){T(cx,cy+i*16,ch,11.5,"#ffc53d","middle",1);});}
+ if(f.gdim)T(GW-18,GH-10,"淡色的是 3F 登機門的對應位置（本層沒有登機門）",10,"#9aa5b3","end");
  /* 區塊 */
  f.z.forEach(function(z){
   var c=ZC[z[6]]||ZC.out;
   R(z[0],z[1],z[2],z[3],c[0],c[1],1.3);
-  R(z[0],z[1],3,z[3],c[2]);
-  var tt=fitT(z[4],z[2]-22,z[3]>60?13:12.5,9.5);
+  R(z[0],z[1],3,z[3],c[1]);
+  var tt=fitT(z[4],z[2]-22,z[3]>52?13:12.5,9.5);
   T(z[0]+12,z[1]+(z[5]?20:z[3]/2+4.5),tt[0],tt[1],c[2],null,1);
-  if(z[5]){var su=fitT(z[5],z[2]-22,10.5,8);T(z[0]+12,z[1]+36,su[0],su[1],"#8b94a1");}
+  if(z[5]){var su=fitT(z[5],z[2]-22,10.5,8);T(z[0]+12,z[1]+36,su[0],su[1],"#6b7683");}
  });
- T(18,GH-10,"依動線與公司平面圖繪製的示意圖，不是按實際比例；店家位置可能異動",10,"#5f6b7a");
+ T(18,GH-10,"灰色帶＝走道（旅客走的動線）。依動線與公司平面圖繪製的示意圖，不是按實際比例",10,"#9aa5b3");
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+GW+'" height="'+GH+'" viewBox="0 0 '+GW+' '+GH+'" role="img">'+
   sh+tx+'</svg>';
 }
 
-/* ═══════════ 地勤 · 全區配置圖 ═══════════ */
-var AC={rw:"#39434f",grass:"#152a1b",grass2:"#1b3322",tw:"#232a33",twL:"#3c4a5c",
- bridge:"#15466f",remote:"#1d5a8a",cargo:"#1b4e78",night:"#0d4a4a",fix:"#17323c",
- bld:"#1b2431",bldL:"#3c4a5c",fire:"#8e2b23",ring:"#6b5ba7",svc:"#241c08"};
+/* ═══════════ 地勤 · 全區配置圖（白底） ═══════════ */
+var AC={rw:"#9aa3ad",grass:"#dcefd0",grass2:"#eaf4dc",tw:"#f0ead8",twL:"#bcae8c",
+ bridge:"#1d6cb0",remote:"#5b9bd5",cargo:"#2f86c9",night:"#86d7dc",fix:"#bfe3ef",
+ bld:"#f0e2d2",bldL:"#b08f6e",fire:"#d8342a",ring:"#7b5ea7",svc:"#ffd54a"};
 
 var NSTAND=[["D18","D17","D16","D15","D14","D13","D12","D11"],
             ["D10","D9","D8","D7","D6","D5","D4","D3","D2","D1"],
@@ -598,13 +654,13 @@ var SSTAND=[["C10","C9","C8","C7","C6","C5","C4","C3","C2","C1"],
 function airSVG(){
  var W=1560,H=712,sh="",tx="";
  function R(x,y,w,h,f,st,sw){sh+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(st?' stroke="'+st+'" stroke-width="'+(sw||1.3)+'"':'')+'/>';}
- function T(x,y,t,sz,c,a,b){tx+='<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="'+(sz||11)+'" fill="'+(c||"#c3cbd4")+'"'+(b?' font-weight="700"':'')+'>'+esc(t)+'</text>';}
- function BLD(x,y,w,h,t,f,sz){R(x,y,w,h,f||AC.bld,AC.bldL,1.2);T(x+w/2,y+h/2+4,t,sz||11.5,"#c3cbd4","middle",1);}
- function CHIP(x,y,t,f,fg,w,hh){w=w||27;hh=hh||22;R(x,y,w-1.5,hh,f,"#2f6ea8",1);T(x+(w-1.5)/2,y+hh/2+4,t,10.5,fg||"#e8edf3","middle",1);}
- function TAG(x,y,t,bg,fg,sz){var w=tw(t)+12;R(x,y,w,17,bg,"#4a5563",1.1);T(x+w/2,y+12.5,t,sz||10.5,fg,"middle",1);return w;}
- function spread(x0,x1,y,arr,c,sz){var n=arr.length,st=(x1-x0)/n;arr.forEach(function(v,i){T(x0+st*i+st/2,y,v,sz||9.5,c||"#5f7a63","middle");});}
+ function T(x,y,t,sz,c,a,b){tx+='<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="'+(sz||11)+'" fill="'+(c||"#2b3340")+'"'+(b?' font-weight="700"':'')+'>'+esc(t)+'</text>';}
+ function BLD(x,y,w,h,t,f,sz){R(x,y,w,h,f||AC.bld,AC.bldL,1.2);T(x+w/2,y+h/2+4,t,sz||11.5,"#5a4330","middle",1);}
+ function CHIP(x,y,t,f,fg,w,hh){w=w||27;hh=hh||22;R(x,y,w-1.5,hh,f,"#123c66",1);T(x+(w-1.5)/2,y+hh/2+4,t,10.5,fg||"#fff","middle",1);}
+ function TAG(x,y,t,bg,fg,sz){var w=tw(t)+12;R(x,y,w,17,bg,"#6b7683",1.1);T(x+w/2,y+12.5,t,sz||10.5,fg,"middle",1);return w;}
+ function spread(x0,x1,y,arr,c,sz){var n=arr.length,st=(x1-x0)/n;arr.forEach(function(v,i){T(x0+st*i+st/2,y,v,sz||9.5,c||"#5f7a52","middle");});}
 
- R(0,0,W,H,"#0b1019");
+ R(0,0,W,H,"#ffffff");
  /* 環場道 */
  sh+='<rect x="26" y="26" width="'+(W-52)+'" height="'+(H-70)+'" fill="none" stroke="'+AC.ring+'" stroke-width="3"/>';
 
@@ -628,13 +684,13 @@ function airSVG(){
 
  /* 草區編號 */
  spread(90,1400,145,["A1-1","A1","A2-1","A2","A3-1","A3","A4-1","A4","A5-1","A5","A6-1","A6"]);
- spread(90,1400,158,["L1","L2","L3","L4","L11"],"#6f8a74",10);
- spread(90,1410,247,["B1-1","B1","B2","B2-1","B3","B3-1","B4","B4-1","B5","B5-1","B6","B6-1","B7","B7-1","B8","B9","B9-1","B10","B10-1","B11","B11-1"],"#5f7a63",8.5);
- spread(90,1410,266,["N1","N2","N3","N4","N5","N6","N7","N8","N9","N10","N11"],"#6f8a74",9.5);
- spread(80,1430,516,["J1-1","J1","J2","J3","J3-1","J4","J4-1","J5-1","J6-1","J6","J7-1","J7","J8-1","J8","J9-1","J9","J10-1","J10"],"#5f7a63",8.5);
- spread(80,1430,536,["S1-1","S2","S3","S4","S5","S6","S7","S8","S9","S10"],"#6f8a74",9.5);
- spread(70,1430,612,["K1","K2","K3","K4"],"#5f7a63",10);
- spread(70,1430,628,["L6","L7","L8","L9","L10"],"#6f8a74",10);
+ spread(90,1400,158,["L1","L2","L3","L4","L11"],"#6f8a63",10);
+ spread(90,1410,247,["B1-1","B1","B2","B2-1","B3","B3-1","B4","B4-1","B5","B5-1","B6","B6-1","B7","B7-1","B8","B9","B9-1","B10","B10-1","B11","B11-1"],"#5f7a52",8.5);
+ spread(90,1410,266,["N1","N2","N3","N4","N5","N6","N7","N8","N9","N10","N11"],"#6f8a63",9.5);
+ spread(80,1430,516,["J1-1","J1","J2","J3","J3-1","J4","J4-1","J5-1","J6-1","J6","J7-1","J7","J8-1","J8","J9-1","J9","J10-1","J10"],"#5f7a52",8.5);
+ spread(80,1430,536,["S1-1","S2","S3","S4","S5","S6","S7","S8","S9","S10"],"#6f8a63",9.5);
+ spread(70,1430,612,["K1","K2","K3","K4"],"#5f7a52",10);
+ spread(70,1430,628,["L6","L7","L8","L9","L10"],"#6f8a63",10);
  spread(320,1420,296,["P1","P2","P3","P4","P5","P6","P7","P8","P9","P10"],"#8a7b4f",9.5);
  spread(320,1200,478,["Q1","Q2","Q3","Q4","Q5","Q6","Q7"],"#8a7b4f",9.5);
 
@@ -674,44 +730,44 @@ function airSVG(){
  BLD(690,614,96,26,"焚化爐",AC.bld,10.5);
 
  /* 停機坪（過夜／維修） */
- R(332,356,54,50,AC.night,"#2f8f96",1.3);T(359,386,"Y",16,"#7fe8e0","middle",1);
- R(400,422,170,32,AC.night,"#2f8f96",1.3);T(485,443,"C",15,"#7fe8e0","middle",1);
- R(1040,48,100,56,AC.night,"#2f8f96",1.3);T(1090,82,"Z",16,"#7fe8e0","middle",1);
- R(1316,126,58,34,AC.night,"#2f8f96",1.3);T(1345,149,"M",15,"#7fe8e0","middle",1);
+ R(332,356,54,50,AC.night,"#3c8f96",1.3);T(359,386,"Y",16,"#14545a","middle",1);
+ R(400,422,170,32,AC.night,"#3c8f96",1.3);T(485,443,"C",15,"#14545a","middle",1);
+ R(1040,48,100,56,AC.night,"#3c8f96",1.3);T(1090,82,"Z",16,"#14545a","middle",1);
+ R(1316,126,58,34,AC.night,"#3c8f96",1.3);T(1345,149,"M",15,"#14545a","middle",1);
 
  /* 設施標記 */
- TAG(298,300,"消W(NEW)",AC.fire,"#ffd9d4");
- TAG(556,300,"消W",AC.fire,"#ffd9d4");
- TAG(688,300,"D5R",AC.svc,"#ffc53d");
- TAG(858,300,"AMD","#161e29","#e8edf3");
- TAG(1104,276,"消N",AC.fire,"#ffd9d4");
- TAG(512,400,"消E",AC.fire,"#ffd9d4");
- TAG(700,408,"C5R",AC.svc,"#ffc53d");
- TAG(1090,408,"B1R",AC.svc,"#ffc53d");
- TAG(640,598,"消S",AC.fire,"#ffd9d4");
- TAG(1124,386,"SMR","#161e29","#c3cbd4");
- TAG(320,598,"SMR","#161e29","#c3cbd4");
- TAG(96,470,"試W","#161e29","#c3cbd4");
- TAG(1238,462,"試E","#161e29","#c3cbd4");
- TAG(1020,276,"加油站","#161e29","#c3cbd4");
+ TAG(298,300,"消W(NEW)",AC.fire,"#fff");
+ TAG(556,300,"消W",AC.fire,"#fff");
+ TAG(688,300,"D5R",AC.svc,"#2b2000");
+ TAG(858,300,"AMD",AC.rw,"#fff");
+ TAG(1104,276,"消N",AC.fire,"#fff");
+ TAG(512,400,"消E",AC.fire,"#fff");
+ TAG(700,408,"C5R",AC.svc,"#2b2000");
+ TAG(1090,408,"B1R",AC.svc,"#2b2000");
+ TAG(640,598,"消S",AC.fire,"#fff");
+ TAG(1124,386,"SMR","#f3ecdd","#2b2b2b");
+ TAG(320,598,"SMR","#f3ecdd","#2b2b2b");
+ TAG(96,470,"試W","#f3ecdd","#2b2b2b");
+ TAG(1238,462,"試E","#f3ecdd","#2b2b2b");
+ TAG(1020,276,"加油站","#f3ecdd","#2b2b2b");
 
  /* 環場道里程牌 */
  [[1486,540,"0 K"],[1300,646,"0.9 K"],[812,646,"2 K"],[516,646,"3.4 K"],[62,540,"5.5 K"],
   [62,186,"7.1 K"],[420,112,"8.5 K"],[700,112,"9.7 K"],[1424,186,"13 K"]].forEach(function(a){
-  TAG(a[0],a[1],a[2],"#161e29","#c3cbd4",9.5);});
+  TAG(a[0],a[1],a[2],"#f3ecdd","#2b2b2b",9.5);});
 
  /* 分區說明 */
  T(40,112,"西　05L / 05R 端",11.5,"#8a7b4f");
  T(W-30,470,"東　23R / 23L 端",11.5,"#8a7b4f","end");
- T(40,H-18,"本圖為簡化重繪，僅供快速辨位；正式地面作業以官方「全區配置圖」為準",10.5,"#5f6b7a");
+ T(40,H-18,"本圖為簡化重繪，僅供快速辨位；正式地面作業以官方「全區配置圖」為準",10.5,"#9aa5b3");
 
  /* 標題 */
- R(26,26,330,30,"#161e29","#2a3545",1);
+ R(26,26,330,30,"#2b3340");
  T(191,47,"桃園國際機場 全區配置圖（重繪）",14,"#fff","middle",1);
- T(372,47,"本圖僅供地面作業使用　For Ground Operations Only",11.5,"#ff8f6e");
+ T(372,47,"本圖僅供地面作業使用　For Ground Operations Only",11.5,"#c0392b");
 
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img">'+
-  sh+tx+'</svg>';
+  '<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>'+sh+tx+'</svg>';
 }
 
 var AIRL=[
@@ -832,7 +888,7 @@ function planHTML(k){
    '<b>'+esc(fo.zone)+'</b></button>';}).join("");
  return '<div class="fsel">'+sel+'</div>'+sheetHTML(k,floorSVG(k,FSEL[k]))+
   '<div class="lg">'+Object.keys(ZN).map(function(z){
-   return '<span><i style="background:'+ZC[z][2]+'"></i>'+ZN[z]+'</span>';}).join("")+'</div>';
+   return '<span><i style="background:'+ZC[z][0]+';border:1px solid '+ZC[z][1]+'"></i>'+ZN[z]+'</span>';}).join("")+'</div>';
 }
 function render(){
  document.getElementById("tabs").innerHTML=TABS.map(function(t){
@@ -848,7 +904,7 @@ function render(){
    '<div class="lg">'+[["靠橋停機坪",AC.bridge],["遠端停機坪",AC.remote],["貨機停機坪",AC.cargo],
      ["過夜／維修停機坪",AC.night],["跑道",AC.rw],["草區",AC.grass],["滑行道",AC.tw],
      ["環場道",AC.ring],["消防分站",AC.fire],["接駁候機室",AC.svc]].map(function(a){
-     return '<span><i style="background:'+a[1]+';border:1px solid #2b2b2b"></i>'+a[0]+'</span>';}).join("")+'</div>'+
+     return '<span><i style="background:'+a[1]+';border:1px solid #6b7683"></i>'+a[0]+'</span>';}).join("")+'</div>'+
    '<div class="note">左邊是西（05L／05R 端），右邊是東（23R／23L 端）。航廈由西往東：三航 → 二航 → 塔臺 → 一航。'+
    '北排靠橋機位 D18–D11（三航北廊廳）→ D10–D1（二航）→ A9–A1（一航）；南排 C10–C1（二航）→ B9–B1（一航）。'+
    '<b style="color:#ffc53d">這是簡化重繪，正式地面作業一律以官方全區配置圖為準</b>（115 年 3 月 2 日修訂版，本圖僅供地面作業使用 For Ground Operations Only）。'+'<br><a href="https://www.taoyuanairport.com.tw/api/imagecrop/fileid/1E52490A-BE12-F111-BC22-0050569094FE" target="_blank" rel="noopener" style="color:#ffc53d;border-bottom:1px solid #7a5c12">開啟官方原圖 PDF →</a></div></section>';
