@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>機場位置圖 · SA晚班</title>
+<meta name="theme-color" content="#05070a">
+<style>
+:root{
+ --ground:#05070a;--card:#0b1019;--inkSoft:#161e29;--line:#1b2431;--edge:#2a3545;
+ --ink:#e8edf3;--sub:#8b94a1;--gold:#ffc53d;--goldLine:#7a5c12;
+ --t2:#00efd4;--t1:#ff4d7d;
+ --paper:#f3ecdd;--paper2:#fbf6ea;--pink:#f7e6e9;--pline:#2b2a26;
+ --cut:10px;
+ --mono:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Heiti TC",sans-serif;
+ --hand:"HanziPen TC","Hannotate TC","HanziPen SC","Klee One","jf-openhuninn-1.1","DFKai-SB","標楷體","KaiTi",cursive;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--ground);color:var(--ink);font-family:var(--mono);font-size:15px;line-height:1.6;
+ padding:0 0 60px;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px}
+
+/* ── 頂欄 ── */
+header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#05070a 70%,rgba(5,7,10,.86));
+ border-bottom:1px solid var(--line);padding:8px 0 6px}
+.hd{display:flex;align-items:center;gap:10px}
+.back{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;
+ border:1px solid var(--edge);background:var(--inkSoft);color:var(--sub);font-size:19px}
+.back:active{background:#1d2735}
+.ht{font-weight:900;letter-spacing:.06em;font-size:17px}
+.hs{color:var(--sub);font-size:11.5px;letter-spacing:.04em;margin-top:-2px}
+
+/* ── 分頁 ── */
+.tabs{display:flex;gap:6px;margin:12px 0 4px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:40px;padding:8px 14px;border:1px solid var(--edge);background:var(--card);
+ color:var(--sub);font-size:13.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.tab.on{background:var(--gold);border-color:var(--gold);color:#17120a}
+.tab:active{background:#1d2735}
+.tab.on:active{background:var(--gold)}
+
+/* ── 區塊 ── */
+section{margin:16px 0 0}
+.sh{display:flex;align-items:baseline;gap:8px;border-left:3px solid var(--gold);padding-left:9px;margin:0 0 9px}
+.sh b{font-size:14.5px;letter-spacing:.06em}
+.sh i{font-style:normal;color:var(--sub);font-size:11.5px}
+.note{color:var(--sub);font-size:11.5px;line-height:1.7;border-left:1px solid var(--edge);padding-left:9px;margin:9px 0 0}
+
+/* ── 手繪紙張 ── */
+.sheet{background:var(--paper);border:1px solid #cdbf9e;padding:0;overflow:hidden;position:relative}
+.sheet::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(0deg,rgba(0,0,0,.016) 0 1px,transparent 1px 3px)}
+.scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.scroll svg{display:block}
+.scroll svg text{font-family:var(--hand)}
+.fitbar{display:flex;gap:6px;align-items:center;margin:0 0 7px}
+.fitbar button{min-height:34px;padding:5px 12px;border:1px solid var(--edge);background:var(--card);
+ color:var(--sub);font-family:var(--mono);font-size:12px;font-weight:700}
+.fitbar button.on{background:var(--inkSoft);color:var(--gold);border-color:var(--goldLine)}
+.fitbar span{color:var(--sub);font-size:11px;margin-left:auto}
+.sheet.fit .scroll svg{width:100%;height:auto}
+
+/* ── 動線 ── */
+.flow{background:var(--card);border:1px solid var(--line);padding:11px 11px 13px}
+.flow+.flow{margin-top:9px}
+.flow h4{margin:0 0 9px;font-size:13.5px;letter-spacing:.06em;display:flex;align-items:center;gap:7px}
+.fdot{width:9px;height:9px;flex:0 0 9px;display:inline-block}
+.stp{display:flex;gap:9px;align-items:flex-start;padding:5px 0;border-top:1px dashed var(--line)}
+.stp:first-of-type{border-top:0}
+.stp .n{flex:0 0 22px;height:22px;display:flex;align-items:center;justify-content:center;
+ background:var(--inkSoft);border:1px solid var(--edge);color:var(--sub);font-size:11.5px;font-weight:800;margin-top:1px}
+.stp .x{font-size:13.5px;line-height:1.55}
+.stp .x s{display:block;text-decoration:none;color:var(--sub);font-size:11.5px}
+.stp.me .n{background:var(--gold);border-color:var(--gold);color:#17120a}
+.stp.me .x b{color:var(--gold)}
+
+/* ── 樓層清單 ── */
+.fl{border:1px solid var(--line);background:var(--card);margin:0 0 7px}
+.fl>button{display:flex;width:100%;align-items:center;gap:10px;min-height:48px;padding:9px 11px;
+ background:none;border:0;color:var(--ink);font-family:var(--mono);font-size:14px;text-align:left}
+.fl>button:active{background:var(--inkSoft)}
+.flv{flex:0 0 42px;font-weight:900;letter-spacing:.04em;font-size:15px;color:var(--gold)}
+.fln{flex:1;min-width:0}
+.fln s{display:block;text-decoration:none;color:var(--sub);font-size:11.5px;line-height:1.4}
+.flc{color:var(--sub);font-size:11px;font-family:var(--mono)}
+.flbody{display:none;border-top:1px solid var(--line);padding:3px 0 6px}
+.fl.open .flbody{display:block}
+.fl.open .flc{transform:rotate(180deg)}
+.row{display:flex;gap:9px;padding:6px 11px;border-top:1px solid #121a24;align-items:flex-start}
+.row:first-child{border-top:0}
+.kd{flex:0 0 34px;text-align:center;font-size:10.5px;font-weight:800;padding:2px 0;line-height:1.3;
+ border:1px solid var(--edge);background:var(--inkSoft);color:var(--sub);margin-top:2px}
+.kd.eat{color:#ffb974;border-color:#6b4620}
+.kd.buy{color:#ff8fb0;border-color:#6e2b40}
+.kd.fac{color:#7fc4ff;border-color:#26496b}
+.kd.us{color:var(--gold);border-color:var(--goldLine);background:#241c08}
+.rw{flex:1;min-width:0}
+.rw b{font-weight:700;font-size:13.5px}
+.rw s{display:block;text-decoration:none;color:var(--sub);font-size:11.5px;line-height:1.5}
+.rw em{font-style:normal;color:var(--gold);font-size:10.5px;border:1px solid var(--goldLine);padding:0 4px;margin-left:5px}
+.me-row{background:#120f06}
+
+.lg{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
+.lg span{font-size:10.5px;padding:2px 7px;border:1px solid var(--edge);color:var(--sub);background:var(--card)}
+.lg span i{font-style:normal;display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:0}
+footer{margin:26px 0 0;color:var(--sub);font-size:11px;line-height:1.8;border-top:1px solid var(--line);padding:11px 0 0}
+.hide{display:none}
+</style>
+</head>
+<body>
+
+<header><div class="wrap hd">
+ <a class="back" href="./" aria-label="回工作執掌">←</a>
+ <div><div class="ht">機場位置圖</div><div class="hs">出入境動線 · 餐廳設施 · 我們的據點</div></div>
+</div></header>
+
+<div class="wrap">
+ <div class="tabs" id="tabs"></div>
+ <div id="view"></div>
+
+ <footer>
+  <b style="color:#e8edf3">這張圖怎麼來的</b><br>
+  方位與員工據點照公司「機場平面圖」重畫（二航在左、一航在右；D／A 在上、C／B 在下）。<br>
+  餐廳、商店、設施是上網查的，來源是旅遊媒體與整理文章，不是機場官網公告，<b style="color:#ffc53d">店家會換、位置會動，當參考用</b>。<br>
+  資料整理日：2026/12/02。發現哪裡不對直接跟我說，我改。
+ </footer>
+</div>
+
+<script>
+/* ═══════════ 資料 ═══════════ */
+
+/* 平面圖：照公司平面圖的方位。gates 由左到右。 */
+var MAP={
+ t2:{key:"t2",name:"第二航廈",col:"#2f8f80",
+  top:{tag:"D",gates:["D10","D9","D8","D7","D6","D5","D4","D3","D2","D1"],side:"北側 · 采盟"},
+  bot:{tag:"C",gates:["C10","C9","C8","C7","C6","C5","C4","C3","C2","C1"],side:"南側 · 昇恆昌"},
+  strip:{at:"D6",label:"精 品 長 廊"},
+  ext:{label:"三航 北廊廳","sub":"D11–D18"},
+  pins:[
+   /* 公司據點（來自公司平面圖） */
+   ["t","D9","員工餐廳","us"],["t","D8","SD 辦公室","us"],
+   ["t","D5","4 樓美食街","us"],["t","D5","GUCCI 櫃","us"],["t","D4","SF 辦公室","us"],
+   ["b","C7","客服櫃台","us"],["b","C3","C3 街口食趣 美食街","us"],
+   /* D 側（北・采盟） */
+   ["t","D1","采盟中央綜合美妝","buy"],["t","D3","時尚精品配件 D1–D5","buy"],
+   ["t","D5","Jo Malone London","buy"],["t","D5","采盟服務台／提貨","buy"],
+   ["t","D7","運動潮流 D6–D8","buy"],["t","D8","台灣特色食品特產館","buy"],
+   ["t","D6","菸酒雪茄專賣館","buy"],
+   ["t","D2","桃花源圖書館","fac"],["t","D3","電競體驗區","fac"],["t","D2","按摩椅","fac"],
+   ["t","D1","哺乳室","fac"],["t","D5","電車（往入境）","fac"],
+   ["t","D3","D3 Bar","eat"],["t","D7","D7 Bar","eat"],
+   /* C 側（南・昇恆昌） */
+   ["b","C2","昇恆昌精品街 C1–C6","buy"],["b","C4","旗艦美妝香氛","buy"],
+   ["b","C3","Hello Kitty Sanrio","buy"],["b","C8","台灣好滋味 C7–C8","buy"],
+   ["b","C2","菸酒尊榮旗艦店","buy"],["b","C1","昇恆昌預購提貨","buy"],
+   ["b","C3","林聰明沙鍋魚頭","eat"],["b","C7","智能點餐機","eat"],
+   ["b","C5","森林樂園／哺乳室","fac"],["b","C6","平躺躺椅","fac"],
+   ["b","C5","飛閱候機室","fac"],["b","C10","按摩椅・春池琉璃","fac"],
+   ["b","C6","電車（往入境）","fac"]
+  ]},
+ t1:{key:"t1",name:"第一航廈",col:"#8a5a2b",
+  top:{tag:"A",gates:["A9","A8","A7","A6","A5","A4","A3"],side:"北側"},
+  bot:{tag:"B",gates:["B9","B8","B7","B6","B5","B4","B3"],side:"南側"},
+  strip:{at:"A8",label:"證 照 查 驗 台"},
+  pins:[
+   ["t","A9","YP 香化","us"],["b","B8","YQ 香化","us"],
+   ["t","A7","餐廳 BISTRO.D","us"],["b","B6","餐廳 BISTRO.D","us"],
+   ["t","A6","北區教室（樂高店對面）","us"],["t","A5","北區辦公室（教室隔壁）","us"],
+   ["b","B5","B5 教室","us"],["b","B7","南區大教室／小教室","us"],
+   ["b","B4","南區辦公室・會議室 A/B","us"],
+   ["t","A7","昇恆昌美妝香氛大道","buy"],["t","A6","Jo Malone（A6 對面）","buy"],
+   ["t","A5","珠寶腕錶世界","buy"],["t","A4","Powerport 3C","buy"],
+   ["t","A8","國際頂級精品","buy"],["t","A6","昇恆昌提貨處","buy"],
+   ["b","B5","昇恆昌提貨處","buy"],["b","B7","台灣好滋味","buy"],
+   ["b","B6","菸酒專賣","buy"],["t","A7","菸酒專賣","buy"],
+   ["t","A7","Yo Kai 拉麵販賣機","eat"],["b","B4","龜記／Hómee／漢堡王","eat"],
+   ["t","A7","電車（往入境）","fac"],["b","B6","電車（往入境）","fac"],
+   ["t","A3","史博館文創","buy"]
+  ]}
+};
+
+/* 動線 */
+var FLOW={
+ t2:[
+  {t:"入境（我們這邊）",c:"var(--t2)",s:[
+   ["飛機落地 · 空橋下機","旅客從 C1–C10／D1–D10 出來"],
+   ["管制區電車","C 區在 C6 附近上車、D 區在 D5 附近"],
+   ["2F 入境通道 → 證照查驗",""],
+   ["2F 行李提領｜<b>入境免稅就在這層</b>","南側 C＝昇恆昌（我們）／北側 D＝采盟。台銀 24 小時外幣在海關前",1],
+   ["海關",""],
+   ["1F 接機大廳","兆豐外幣 24 小時、電信、行李寄存、計程車在 26 號門對面"]
+  ]},
+  {t:"出境",c:"var(--gold)",s:[
+   ["B2 機捷 A13 ／ 1F 下車","B2 有美食街、麥當勞 24 小時"],
+   ["3F 出境報到 1–26 號櫃",""],
+   ["安檢 → 出境證照查驗",""],
+   ["3F 管制區免稅","南側 C＝昇恆昌／北側 D＝采盟"],
+   ["4F 美食街・貴賓室","過查驗後左方手扶梯上 4F"],
+   ["登機門 C1–C10／D1–D10",""],
+   ["三航北廊廳 D11–D18","從 D10 再往前走；報到、安檢、入境都還是在二航廈"]
+  ]}
+ ],
+ t1:[
+  {t:"入境",c:"var(--t1)",s:[
+   ["飛機落地 · 空橋下機","A3–A9／B3–B9"],
+   ["管制區電車","A 區在 A7 附近、B 區在 B6 附近"],
+   ["2F 入境通道 → 證照查驗",""],
+   ["2F 行李提領","昇恆昌入境免稅菸酒／提貨在行李轉盤前；台銀 24 小時外幣在海關前"],
+   ["海關 → 1F 接機大廳","台銀／兆豐櫃台、電信、行李寄存、計程車在西側 12 號門"]
+  ]},
+  {t:"出境",c:"var(--gold)",s:[
+   ["B1 機捷 A12 ／ 1F 下車","B1 有美食街、7-11 24 小時、醫療中心"],
+   ["1F 出境報到 1–12 號櫃",""],
+   ["3F 安檢 → 出境證照查驗",""],
+   ["3F 管制區免稅（全區昇恆昌）","過安檢正前方就是美妝香氛大道"],
+   ["登機門 A3–A9／B3–B9","B4 候機室有龜記、Hómee Rice、漢堡王、Bistro:D"]
+  ]}
+ ]
+};
+
+/* 逐層清單：[類型, 名稱, 位置, 是否我們的] */
+var FL={
+ t2:[
+ {f:"5F",s:"觀景台 · 管制區外",r:[
+  ["fac","觀景台","南側、北側兩區・不用過安檢"],
+  ["eat","7-ELEVEN","5F・24 小時"],["eat","全家便利商店","5F・24 小時"],
+  ["buy","康是美","5F・24 小時"],
+  ["eat","星巴克","5F"],["eat","金仙滷肉飯","5F"],["eat","富山黑拉麵","5F"],
+  ["eat","誠屋拉麵","5F"],["eat","客意比薩．烤雞","5F"],["eat","旺德福快餐","5F"],
+  ["fac","町草休行館（膠囊旅館）","5F 管制區外・24 小時・以小時計"],
+  ["fac","充電座位","南北兩側超商周邊"]
+ ]},
+ {f:"4F",s:"貴賓室 · 美食街（管制區內）",r:[
+  ["us","4 樓美食街","從 GUCCI 櫃旁手扶梯上樓",1],
+  ["fac","貴賓室","長榮 4 間、中華航空、環亞、東方宇逸"],
+  ["fac","機場體驗區","北側・06:00–24:00・免刷卡免預約"],
+  ["fac","淋浴間","4F"],
+  ["eat","老董牛肉麵","4F 出境（過證照查驗後左方手扶梯上樓）"],
+  ["eat","林東芳牛肉麵","4F"],["eat","雙月","4F"],["eat","萬芳冰室","4F"],
+  ["eat","豆豆里 DODOLI","4F"],["eat","興波咖啡","4F"],["eat","春水堂","4F"],
+  ["eat","吉豚屋","4F"],["eat","KiKi 麵","4F"],["eat","Godiva Café","4F"],
+  ["eat","吳姳麵館","4F 出發大廳"],["eat","咖博館 Coffee Museum","4F"],
+  ["eat","麥當勞","4F"],["eat","摩斯漢堡","4F"],["eat","漢堡王","4F"],
+  ["eat","星巴克","4F"],["eat","Jamba Juice","4F"],["eat","Wing Café","4F"],
+  ["buy","采盟免稅商店－小南門","4F 出發區"]
+ ]},
+ {f:"3F",s:"出境報到 · 管制區免稅（我們隔壁那層）",r:[
+  ["us","精品長廊","中央・D6 與 D5 之間那條",1],
+  ["us","GUCCI 櫃","中央大道・昇恆昌預購提貨櫃檯就在旁邊",1],
+  ["us","C3 街口食趣美食街","C3 登機門前",1],
+  ["us","客服櫃台","C7–C6 附近",1],
+  ["fac","出境報到大廳","1–26 號櫃"],
+  ["fac","安檢 → 出境證照查驗",""],
+  ["fac","臺灣銀行換匯","3F 出境大廳・約 05:30–22:20"],
+  ["fac","充電","出境大廳北側 1 號櫃、南側 22 號櫃旁"],
+  ["buy","昇恆昌 國際頂級旗艦精品街","中央南側→C 區大道・近 C1–C6"],
+  ["buy","昇恆昌 旗艦美妝香氛","C 區中央大道兩側"],
+  ["buy","Hello Kitty Sanrio","C 區・近 C3"],
+  ["buy","台灣好滋味伴手禮大廳","C 區長廊・近 C7–C8"],
+  ["buy","菸酒尊榮旗艦店","C 區出發大廳"],
+  ["buy","昇恆昌預購提貨櫃檯","中央・GUCCI 旁（近 C 區起點）"],
+  ["buy","采盟 中央綜合美妝","中央北側→D 區走道"],
+  ["buy","Jo Malone London","D 區長廊・近 D5"],
+  ["buy","時尚精品與名品配件","D 區大道・近 D1–D5"],
+  ["buy","運動潮流與休閒","D 區長廊・近 D6–D8"],
+  ["buy","台灣特色文化食品特產館","D 區長廊・近 D7–D9"],
+  ["buy","菸酒與雪茄專賣館","D 區中央走廊與登機口周邊"],
+  ["buy","采盟 服務台／預購提貨中心","D 區出發區・近 D5"],
+  ["eat","林聰明沙鍋魚頭","C3 登機門前・C3 街口食趣美食區"],
+  ["eat","VEGE CREEK 蔬河","3F 管制區內"],
+  ["eat","樂沐糕餅舖","3F 出境 C 區"],
+  ["eat","小王煮瓜","3F 出發區"],["eat","馬祖新村","3F 出發區"],
+  ["eat","VWI COFFEE BAR","3F 出發區"],["eat","星巴克","3F 出發區"],
+  ["eat","D3 Bar","D3 附近"],["eat","D7 Bar","D7 附近"],
+  ["eat","洪祖師擔仔麵","3F 出發區"],["eat","雲象泰式餐廳","3F 出發區"],
+  ["eat","烙張清真牛肉麵","3F 出發區"],["eat","好好吃大餛飩","3F 出發區"],
+  ["eat","智能點餐機","C7 候機室前・只收信用卡"],
+  ["fac","平躺躺椅","C5–C6 附近・約十多張・24 小時"],
+  ["fac","森林樂園（兒童遊戲區）","C5–C6・旁邊就是哺乳室"],
+  ["fac","哺乳室","C5–C6 森林樂園旁／D1 附近也有一間"],
+  ["fac","飛閱候機室（電子書影音）","C5"],
+  ["fac","桃花源圖書館","D2"],["fac","電競體驗區","D3"],
+  ["fac","按摩椅","C10-1、D2・向免稅店或藥妝店拿代幣・免費"],
+  ["fac","春池琉璃體驗池","C10-1 景觀休憩區"],
+  ["fac","健身房","3F 管制區內・免費"],
+  ["fac","淋浴間","3F・每次 15 分鐘・要自備毛巾"]
+ ]},
+ {f:"2F",s:"★ 入境這層 — 我們的店在這裡",r:[
+  ["us","昇恆昌 入境免稅菸酒／提貨","南側（C 側）行李提領區",1],
+  ["buy","采盟 入境商品服務中心","北側（D 側）行李提領區"],
+  ["fac","入境通道 → 證照查驗 → 行李提領 → 海關",""],
+  ["fac","管制區電車","C 區近 C6、D 區近 D5"],
+  ["fac","臺灣銀行 24 小時外幣兌換","入境管制區內・海關前"],
+  ["buy","伴手禮大街（微熱山丘・糖村・義美・裕珍馨・港記酥皇）","管制區外・往出境大廳手扶梯旁（來源有 2F／5F 兩種說法）"]
+ ]},
+ {f:"1F",s:"接機大廳",r:[
+  ["fac","接機大廳",""],
+  ["fac","兆豐銀行外幣兌換","1F 接機大廳・24 小時"],
+  ["fac","電信櫃台","1F"],
+  ["fac","觀光署旅客服務台","1F・05:30–24:00"],
+  ["fac","行李寄存櫃台","1F・24 小時"],
+  ["fac","國光客運櫃台","1F・07:30–22:20"],
+  ["fac","計程車","26 號門對面"],
+  ["fac","租車櫃台","接機大廳北側"],
+  ["fac","淋浴間","1F 抵達區"],
+  ["eat","港苑","1F"],["eat","夢咖啡","1F"],["eat","誠盟（秘製乾拌麵）","南側入境大廳"]
+ ]},
+ {f:"B2",s:"機捷 A13 · 美食街（管制區外）",r:[
+  ["fac","機捷 A13 站","到台北車站直達約 39 分鐘"],
+  ["fac","銀行分行","B2"],["fac","充電座位","麥當勞美食街一帶"],
+  ["eat","麥當勞","B2 美食街・24 小時"],
+  ["eat","星巴克","B2"],["eat","大師兄銷魂麵舖","B2"],["eat","義美見學餐廳","B2"],
+  ["eat","洪祖師擔仔麵","B2"],["eat","大河屋（燒肉丼・串燒）","B2"],
+  ["eat","蜀羊一碗小羊肉","B2"],["eat","小南門（豆花甜品）","B2"],
+  ["eat","日春木瓜牛奶","B2"],["eat","COMEBUYTEA","B2"],
+  ["eat","富山黑拉麵","B2"],["eat","菘韓館","B2"],
+  ["eat","IMEI tatabear 烘焙房","B2"],["eat","皇家傳承牛肉麵","B2・週一～週六"]
+ ]}
+ ],
+ t1:[
+ {f:"4F",s:"貴賓室",r:[["fac","貴賓室","環亞、中華航空、星宇航空、國泰航空"]]},
+ {f:"3F",s:"安檢 · 出境管制區（全區昇恆昌）",r:[
+  ["us","YP 香化","A 區（北側）",1],["us","YQ 香化","B 區（南側）",1],
+  ["us","北區教室","A6 附近・樂高店對面・感應卡片開門下樓",1],
+  ["us","北區辦公室","在北區教室隔壁",1],
+  ["us","B5 教室","B5 附近・感應卡片開門下樓",1],
+  ["us","南區大教室／南區小教室","B7 附近・小教室在咖啡店隔壁・感應卡片開門下樓",1],
+  ["us","南區辦公室・會議室 A／B","B4 附近・感應卡片開門下樓",1],
+  ["fac","安檢 → 出境證照查驗",""],
+  ["buy","綜合美妝香氛大道","出境中央通道・過安檢正前方"],
+  ["buy","國際頂級精品專賣店","中央精品區→A／B 側連通道"],
+  ["buy","Jo Malone London","A 區長廊・近 A6 對面"],
+  ["buy","菸酒綜合專賣店","中央區＋A 區、B 區長廊各有專櫃"],
+  ["buy","台灣好滋味","A 區長廊、B 區長廊各一處"],
+  ["buy","台灣醫美與本土保養專區","中央美妝區旁"],
+  ["buy","珠寶腕錶世界","出境中央大道兩側"],
+  ["buy","Powerport 3C 數位旅行用品","A 區長廊近 A4／A7、B 區長廊"],
+  ["buy","國立歷史博物館文創商店","中央走道旁"],
+  ["buy","昇恆昌商品服務中心（提貨）","近 A6 或近 B5"],
+  ["eat","星巴克","3F"],["eat","意曼多精品咖啡 illy","3F 出發區"],
+  ["eat","Gontran Cherrier","3F 出發區"],["eat","金色三麥 SUNMAI BAR","3F 出發區"],
+  ["eat","摩斯漢堡","3F"],["eat","翰林茶館","3F"],["eat","臻好食客棧","3F"],
+  ["eat","hómee KITCHEN 好饗廚房","3F 出發區"],["eat","樂沐糕餅舖","3F 出境區"],
+  ["eat","頂呱呱 × 功夫茶","3F 出發區（另一說在 B9 旁）"]
+ ]},
+ {f:"候機",s:"B4 候機室一帶（管制區內）",r:[
+  ["us","餐廳 BISTRO.D","靠 A6 與 B4 候機室・兩處",1],
+  ["eat","龜記茗品","B4 候機室"],["eat","Hómee Rice","B4 候機室"],
+  ["eat","漢堡王","B4 候機室"],
+  ["eat","Yo Kai Express 拉麵販賣機","A7 景觀電子圖書室前"]
+ ]},
+ {f:"2F",s:"入境",r:[
+  ["fac","入境通道 → 證照查驗 → 行李提領",""],
+  ["fac","管制區電車","A 區近 A7、B 區近 B6"],
+  ["buy","昇恆昌入境免稅菸酒／提貨","行李轉盤前"],
+  ["fac","臺灣銀行 24 小時外幣兌換","海關前"]
+ ]},
+ {f:"1F",s:"出境報到 · 接機大廳",r:[
+  ["fac","出境報到大廳","1–12 號櫃"],
+  ["fac","接機大廳",""],
+  ["fac","臺灣銀行／兆豐銀行櫃台","1F"],
+  ["fac","電信櫃台","1F 接機大廳"],
+  ["fac","租車櫃台","接機大廳南側與北側"],
+  ["fac","計程車","接機大廳西側 12 號門"],
+  ["fac","觀光署旅客服務台","1F・07:00–23:30"],
+  ["fac","行李寄存櫃台","1F"],
+  ["eat","SUBWAY","1F"],["eat","kafeD 咖啡滴","入境大廳"],
+  ["buy","微熱山丘","1F 出境大廳・管制區外"]
+ ]},
+ {f:"B1",s:"機捷 A12 · 美食街（管制區外）",r:[
+  ["fac","機捷 A12 站",""],
+  ["fac","國光客運櫃台","B1・24 小時"],
+  ["fac","醫療中心","B1"],
+  ["eat","7-ELEVEN","B1・24 小時"],
+  ["eat","漢堡王","B1 美食街"],["eat","三商巧福","B1"],["eat","西雅圖咖啡","B1"],
+  ["eat","一之軒時尚烘焙","B1"],["eat","熱烈一番拉麵","B1"],["eat","Juice Bear 果汁吧","B1"],
+  ["eat","韓讚閣","B1"],["eat","麥記燒臘","B1"],["eat","異饌小廚","B1"],
+  ["eat","熊厚呷（鹽酥雞・珍奶）","B1 美食街"]
+ ]}
+ ],
+ t3:[
+ {f:"北廊廳",s:"D11–D18 · 從二航 D10 再往前走",r:[
+  ["fac","怎麼去","報到、安檢、入境全部還是在二航廈辦；過安檢後從 D10 往前走"],
+  ["fac","停機位","8 個靠空橋的登機口 D11–D18"],
+  ["eat","滬品上海湯包","D15R 登機口前"],
+  ["eat","興波咖啡","D13 外"],
+  ["eat","星巴克","北廊廳・位置未標示"],
+  ["eat","堡島漢堡","北廊廳・位置未標示（另一說在二航 D7 美食區）"]
+ ]}
+ ]
+};
+
+var KN={eat:"吃",buy:"買",fac:"設施",us:"我們"};
+var PC={us:["#ffe09a","#8a6a10","#3a2c04"],buy:["#f9d8e2","#a4435f","#5a1f30"],
+        eat:["#fde0c4","#a8601f","#5c3210"],fac:["#d4e6f8","#2f5d8f","#16314d"]};
+
+/* ═══════════ 平面圖 ═══════════ */
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function tw(s){var w=0;for(var i=0;i<s.length;i++){w+=s.charCodeAt(i)>255?10.6:5.9;}return w;}
+
+function termSVG(M){
+ var P=76,L=30,n=Math.max(M.top.gates.length,M.bot.gates.length);
+ var extW=M.ext?130:0, W=L*2+n*P+extW;
+ var HDR=38, SH=25, yGT=HDR+26, yRT=HDR+52;
+ var gx={},i;
+ for(i=0;i<M.top.gates.length;i++)gx[M.top.gates[i]]=L+P*i+P/2+extW;
+ for(i=0;i<M.bot.gates.length;i++)gx[M.bot.gates[i]]=L+P*i+P/2+extW;
+
+ /* 標籤排版：同一層放不下就往下／往上疊一層 */
+ function pack(list){
+  var sh=[],out=[];
+  list.forEach(function(p){
+   var x=gx[p[1]];if(x==null)return;
+   var w=tw(p[2])+16, cx=Math.max(extW+8,Math.min(x-14,W-10-w)), k=0;
+   for(;;k++){
+    if(!sh[k])sh[k]=[];
+    var free=sh[k].every(function(o){return cx+w+7<=o.x||cx>=o.x+o.w+7;});
+    if(free){sh[k].push({x:cx,w:w});break;}
+   }
+   out.push({px:x,x:cx,w:w,k:k,t:p[2],c:p[3]});
+  });
+  return {out:out,n:sh.length};
+ }
+ var T=pack(M.pins.filter(function(p){return p[0]==="t";}));
+ var B=pack(M.pins.filter(function(p){return p[0]==="b";}));
+
+ var hallH=Math.max(210, 24+T.n*SH+34+B.n*SH+24);
+ var yRB=yRT+hallH, yGB=yRB+26, H=yGB+32;
+ var topBase=yRT+24, botBase=yRB-43;
+
+ var shapes="",texts="";
+ function chip(o,base,dir){
+  var y=base+dir*(o.k*SH), c=PC[o.c]||PC.fac;
+  var lx=Math.max(o.x+9,Math.min(o.px,o.x+o.w-9));
+  shapes+='<path d="M'+o.px+' '+(dir>0?yRT+6:yRB-6)+' L'+o.px+' '+(y+9)+' L'+lx+' '+(y+9)+'" stroke="'+c[1]+'" stroke-width="1.3" fill="none" opacity=".8"/>';
+  shapes+='<circle cx="'+o.px+'" cy="'+(dir>0?yRT+6:yRB-6)+'" r="2.8" fill="'+c[1]+'"/>';
+  shapes+='<rect x="'+o.x+'" y="'+(y-1)+'" width="'+o.w+'" height="19" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="1.3"/>';
+  texts+='<text x="'+(o.x+o.w/2)+'" y="'+(y+12.6)+'" text-anchor="middle" font-size="11.5" fill="'+c[2]+'">'+esc(o.t)+'</text>';
+ }
+
+ /* 標題帶 */
+ shapes+='<rect x="0" y="0" width="'+W+'" height="'+(HDR-6)+'" fill="#ece3cf"/>';
+ shapes+='<rect x="14" y="4" width="118" height="'+(HDR-14)+'" fill="#2f2f2f"/>';
+ texts+='<text x="73" y="'+(HDR-11)+'" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">'+esc(M.name)+'</text>';
+ texts+='<text x="146" y="'+(HDR-11)+'" font-size="12.5" fill="#6b5e46">▲ 上排 '+M.top.tag+'＝'+esc(M.top.side)+'　　▼ 下排 '+M.bot.tag+'＝'+esc(M.bot.side)+'</text>';
+
+ /* 航廈本體 */
+ shapes+='<rect x="'+(extW+14)+'" y="'+yRT+'" width="'+(W-extW-28)+'" height="'+hallH+'" fill="#f7e8ea" stroke="'+M.col+'" stroke-width="2"/>';
+ /* 走道 */
+ [[yRT,-9],[yRB,9]].forEach(function(a){
+  shapes+='<line x1="6" y1="'+a[0]+'" x2="'+(W-6)+'" y2="'+a[0]+'" stroke="#4a4136" stroke-width="2.4" stroke-dasharray="17 11"/>';
+  shapes+='<line x1="6" y1="'+(a[0]+a[1])+'" x2="'+(W-6)+'" y2="'+(a[0]+a[1])+'" stroke="#4a4136" stroke-width="2.4" stroke-dasharray="17 11"/>';});
+ /* 中央長廊 */
+ if(M.strip&&gx[M.strip.at]!=null){
+  var sx=gx[M.strip.at]+P/2-17;
+  shapes+='<rect x="'+sx+'" y="'+(yRT+6)+'" width="34" height="'+(hallH-12)+'" fill="#efe3cf" stroke="#9d8a68" stroke-width="1.4"/>';
+  texts+='<text x="'+(sx+17)+'" y="'+(yRT+hallH/2)+'" text-anchor="middle" font-size="12.5" fill="#5c4f36" writing-mode="vertical-rl" letter-spacing="3">'+esc(M.strip.label)+'</text>';
+ }
+ /* 登機門 */
+ function gates(arr,y,fill){arr.forEach(function(g){var x=gx[g];
+  shapes+='<circle cx="'+x+'" cy="'+y+'" r="17" fill="'+fill+'" stroke="#3b3b3b" stroke-width="1.5"/>';
+  texts+='<text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d1d1d">'+g+'</text>';});}
+ gates(M.top.gates,yGT,M.key==="t2"?"#c3cbd2":"#cfe3a8");
+ gates(M.bot.gates,yGB,M.key==="t2"?"#c3cbd2":"#cfe3a8");
+ /* 三航北廊廳 */
+ if(M.ext){
+  var eh=Math.min(156,hallH-30), ey=yRT+(hallH-eh)/2;
+  shapes+='<rect x="12" y="'+ey+'" width="108" height="'+eh+'" fill="#e6efe4" stroke="#4e7a52" stroke-width="2"/>';
+  shapes+='<path d="M120 '+(ey+eh/2)+' L'+(extW+14)+' '+(ey+eh/2)+'" stroke="#4e7a52" stroke-width="2" stroke-dasharray="7 6"/>';
+  texts+='<text x="66" y="'+(ey+30)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#2d4f31">'+esc(M.ext.label)+'</text>';
+  texts+='<text x="66" y="'+(ey+52)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#2d4f31">'+esc(M.ext.sub)+'</text>';
+  texts+='<text x="66" y="'+(ey+82)+'" text-anchor="middle" font-size="11" fill="#4a6b4d">從 D10 往前走</text>';
+  texts+='<text x="66" y="'+(ey+99)+'" text-anchor="middle" font-size="11" fill="#4a6b4d">報到安檢入境</text>';
+  texts+='<text x="66" y="'+(ey+116)+'" text-anchor="middle" font-size="11" fill="#4a6b4d">都還在二航</text>';
+ }
+ T.out.forEach(function(o){chip(o,topBase,1);});
+ B.out.forEach(function(o){chip(o,botBase,-1);});
+
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img">'+
+  '<defs><filter id="rg'+M.key+'" x="-6%" y="-6%" width="112%" height="112%">'+
+  '<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="'+(M.key==="t2"?7:19)+'" result="n"/>'+
+  '<feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>'+
+  '</filter></defs>'+
+  '<rect width="'+W+'" height="'+H+'" fill="#f3ecdd"/>'+
+  '<g filter="url(#rg'+M.key+')">'+shapes+'</g><g>'+texts+'</g></svg>';
+}
+
+/* ═══════════ 畫面 ═══════════ */
+var TABS=[["t2","二航廈 · 我們"],["t1","一航廈"],["t3","三航 北廊廳"]];
+var cur=location.hash.replace("#","")||"t2";
+if(!FL[cur])cur="t2";
+
+function flowHTML(k){
+ if(!FLOW[k])return "";
+ return FLOW[k].map(function(f){
+  return '<div class="flow"><h4><i class="fdot" style="background:'+f.c+'"></i>'+esc(f.t)+'</h4>'+
+   f.s.map(function(s,i){
+    return '<div class="stp'+(s[2]?" me":"")+'"><span class="n">'+(i+1)+'</span><span class="x">'+s[0]+
+     (s[1]?'<s>'+s[1]+'</s>':"")+'</span></div>';
+   }).join("")+'</div>';
+ }).join("");
+}
+
+function listHTML(k){
+ return FL[k].map(function(fo,i){
+  var rows=fo.r.map(function(r){
+   return '<div class="row'+(r[3]?" me-row":"")+'"><span class="kd '+r[0]+'">'+KN[r[0]]+'</span>'+
+    '<span class="rw"><b>'+esc(r[1])+'</b>'+(r[2]?'<s>'+esc(r[2])+'</s>':"")+'</span></div>';
+  }).join("");
+  var open=(k==="t2"&&fo.f==="2F")||k==="t3";
+  return '<div class="fl'+(open?" open":"")+'" id="fl'+k+i+'"><button onclick="tog(\'fl'+k+i+'\')">'+
+   '<span class="flv">'+esc(fo.f)+'</span><span class="fln">'+esc(fo.s)+'<s>'+fo.r.length+' 項</s></span>'+
+   '<span class="flc">▾</span></button><div class="flbody">'+rows+'</div></div>';
+ }).join("");
+}
+
+function tog(id){var e=document.getElementById(id);e.classList.toggle("open");}
+
+function fit(k,on){
+ var s=document.getElementById("sheet"+k);if(!s)return;
+ s.classList.toggle("fit",on);
+ document.getElementById("bf"+k).classList.toggle("on",on);
+ document.getElementById("bn"+k).classList.toggle("on",!on);
+}
+
+function render(){
+ document.getElementById("tabs").innerHTML=TABS.map(function(t){
+  return '<button class="tab'+(t[0]===cur?" on":"")+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';
+ }).join("");
+
+ var h="";
+ if(MAP[cur]){
+  h+='<section><div class="sh"><b>平面圖</b><i>照公司平面圖的方位重畫 · 左右滑動看全部</i></div>'+
+   '<div class="fitbar"><button id="bn'+cur+'" class="on" onclick="fit(\''+cur+'\',false)">原尺寸</button>'+
+   '<button id="bf'+cur+'" onclick="fit(\''+cur+'\',true)">全圖</button><span>手指左右滑</span></div>'+
+   '<div class="sheet" id="sheet'+cur+'"><div class="scroll">'+termSVG(MAP[cur])+'</div></div>'+
+   '<div class="lg">'+Object.keys(PC).map(function(k){
+     return '<span><i style="background:'+PC[k][0]+';border:1px solid '+PC[k][1]+'"></i>'+
+      ({us:"我們的據點",buy:"免稅・商店",eat:"吃的",fac:"設施"}[k])+'</span>';}).join("")+'</div>'+
+   '<div class="note">圓圈是登機門號碼。上排（'+MAP[cur].top.tag+'）＝'+MAP[cur].top.side+
+   '，下排（'+MAP[cur].bot.tag+'）＝'+MAP[cur].bot.side+'。標籤太擠的往下疊了一層，線拉到哪個圓圈就是在那附近。</div></section>';
+ }
+ if(FLOW[cur]){
+  h+='<section><div class="sh"><b>動線</b><i>旅客怎麼走</i></div>'+flowHTML(cur)+'</section>';
+ }
+ h+='<section><div class="sh"><b>逐層清單</b><i>點樓層展開</i></div>'+listHTML(cur)+'</section>';
+ document.getElementById("view").innerHTML=h;
+ window.scrollTo(0,0);
+}
+function go(k){cur=k;location.hash=k;render();}
+window.addEventListener("hashchange",function(){var k=location.hash.replace("#","");if(FL[k]&&k!==cur){cur=k;render();}});
+render();
+</script>
+</body>
+</html>
