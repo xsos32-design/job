@@ -488,6 +488,111 @@ function termSVG(M){
 }
 
 
+
+/* ═══════════ 入境層平面（行李提領那層） ═══════════ */
+var ARR={
+ t2:{key:"t2",name:"第二航廈 · 入境",col:"#2f8f80",
+  rows:[["D","北側 · 采盟",["D10","D9","D8","D7","D6","D5","D4","D3","D2","D1"]],
+        ["C","南側 · 昇恆昌（我們）",["C10","C9","C8","C7","C6","C5","C4","C3","C2","C1"]]],
+  tram:"下機後走空橋或搭管制區電車　電車：C 區在 C6 附近、D 區在 D5 附近",
+  pass:"2F 入境通道 → 證照查驗",
+  north:["北側（D 側）","采盟 入境商品服務中心"],
+  south:["南側（C 側）★ 我們的店","昇恆昌 入境免稅菸酒 ／ 提貨"],
+  bank:"臺灣銀行 24 小時外幣兌換 · 海關前",
+  hall:[["兆豐銀行外幣兌換","24 小時"],["電信櫃台",""],["行李寄存","24 小時"],
+        ["旅客服務台","05:30–24:00"],["計程車","26 號門對面"],["租車櫃台","接機大廳北側"],
+        ["國光客運","07:30–22:20"],["機捷 A13","再往下到 B2"]],
+  note:"三航北廊廳 D11–D18 下機的旅客，入境一樣在二航廈辦。"},
+ t1:{key:"t1",name:"第一航廈 · 入境",col:"#8a5a2b",
+  rows:[["A","北側",["A9","A8","A7","A6","A5","A4","A3"]],
+        ["B","南側",["B9","B8","B7","B6","B5","B4","B3"]]],
+  tram:"下機後走空橋或搭管制區電車　電車：A 區在 A7 附近、B 區在 B6 附近",
+  pass:"2F 入境通道 → 證照查驗",
+  north:null,
+  south:["入境管制區 · 行李轉盤前","昇恆昌 入境免稅菸酒 ／ 提貨"],
+  bank:"臺灣銀行 24 小時外幣兌換 · 海關前",
+  hall:[["臺灣銀行／兆豐銀行櫃台",""],["電信櫃台","接機大廳"],["行李寄存",""],
+        ["旅客服務台","07:00–23:30"],["計程車","西側 12 號門"],["租車櫃台","接機大廳南北側"],
+        ["國光客運","B1 · 24 小時"],["機捷 A12","再往下到 B1"]],
+  note:"一航廈的管制區免稅全區都是昇恆昌。"}
+};
+
+function arrSVG(M){
+ var P=76,L=30,n=M.rows[0][2].length,W=L*2+n*P,H=560,sh="",tx="";
+ function R(x,y,w,h,f,st,sw,dash){sh+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(st?' stroke="'+st+'" stroke-width="'+(sw||1.4)+'"':'')+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';}
+ function T(x,y,t,sz,c,a,b){tx+='<text x="'+x+'" y="'+y+'"'+(a?' text-anchor="'+a+'"':'')+' font-size="'+(sz||11.5)+'" fill="'+(c||"#3a332a")+'"'+(b?' font-weight="700"':'')+'>'+esc(t)+'</text>';}
+ function ARW(x,y1,y2,c){sh+='<path d="M'+x+' '+y1+' L'+x+' '+(y2-9)+'" stroke="'+c+'" stroke-width="2.4" fill="none"/>'+
+   '<path d="M'+(x-6)+' '+(y2-10)+' L'+x+' '+y2+' L'+(x+6)+' '+(y2-10)+' Z" fill="'+c+'"/>';}
+ var mid=W/2;
+
+ R(0,0,W,H,"#f3ecdd");
+ /* 標題 */
+ R(14,6,150,28,"#2f2f2f");
+ T(89,25,M.name,14.5,"#fff","middle",1);
+ T(176,25,"行李提領那層（2F）→ 接機大廳（1F）",11.5,"#6b5e46");
+
+ /* 登機門兩排 */
+ M.rows.forEach(function(r,ri){
+  var y=58+ri*40;
+  T(8,y-1,r[0]+" 區",12,"#7d6f58",null,1);
+  T(8,y+13,r[1].split(" · ")[0],9.5,"#9b8f78");
+  r[2].forEach(function(g,i){var x=L+P*i+P/2;
+   sh+='<circle cx="'+x+'" cy="'+y+'" r="15" fill="'+(M.key==="t2"?"#c3cbd2":"#cfe3a8")+'" stroke="#6d6d6d" stroke-width="1.3"/>';
+   T(x,y+4.5,g,12,"#2a2a2a","middle",1);});
+ });
+ T(mid,126,"↓　"+M.tram,11.5,"#6b5e46","middle");
+
+ /* 2F 入境通道 */
+ R(14,140,W-28,34,"#e7eef7","#5b7fa6",1.6);
+ T(mid,162,M.pass,13,"#24435f","middle",1);
+ ARW(mid,174,196,"#5b7fa6");
+
+ /* 行李提領區 */
+ R(14,200,W-28,150,"#f7e8ea",M.col,2);
+ T(mid,222,"2F 行李提領區",14,"#5a3340","middle",1);
+ R(mid-150,232,300,26,"#efe3cf","#9d8a68",1.3);
+ T(mid,250,"行李轉盤",12,"#5c4f36","middle",1);
+ if(M.north){
+  var hw=(W-28)/2-20;
+  R(24,268,hw,34,"#f9d8e2","#a4435f",1.4);
+  T(24+hw/2,282,M.north[0],10.5,"#5a1f30","middle");
+  T(24+hw/2,296,M.north[1],12,"#5a1f30","middle",1);
+  R(mid+10,268,hw,34,"#ffe09a","#8a6a10",1.6);
+  T(mid+10+hw/2,282,M.south[0],10.5,"#3a2c04","middle",1);
+  T(mid+10+hw/2,296,M.south[1],12,"#3a2c04","middle",1);
+ }else{
+  R(mid-230,268,460,34,"#ffe09a","#8a6a10",1.6);
+  T(mid,282,M.south[0],10.5,"#3a2c04","middle",1);
+  T(mid,296,M.south[1],12,"#3a2c04","middle",1);
+ }
+ /* 台銀 */
+ R(mid-170,312,340,24,"#d4e6f8","#2f5d8f",1.3);
+ T(mid,328,M.bank,11,"#16314d","middle",1);
+ ARW(mid,350,374,M.col);
+
+ /* 海關 */
+ R(14,378,W-28,32,"#fdeaea","#c0392b",1.8);
+ T(mid,399,"海　關",14,"#8e2a1e","middle",1);
+ ARW(mid,410,434,"#c0392b");
+
+ /* 1F 接機大廳 */
+ R(14,438,W-28,86,"#eef3e8","#4e7a52",1.8);
+ T(mid,458,"1F 接機大廳",14,"#2d4f31","middle",1);
+ var cols=4,cw=(W-60)/cols;
+ M.hall.forEach(function(it,i){
+  var cx=24+cw*(i%cols), cy=468+Math.floor(i/cols)*26;
+  R(cx,cy,cw-8,22,"#ffffff","#8aa88e",1.1);
+  T(cx+(cw-8)/2,cy+14.5,it[0]+(it[1]?"（"+it[1]+"）":""),10.5,"#2d4f31","middle");
+ });
+ T(mid,544,M.note,11,"#8a7b4f","middle");
+
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img">'+
+  '<defs><filter id="rga'+M.key+'" x="-5%" y="-5%" width="110%" height="110%">'+
+  '<feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="'+(M.key==="t2"?11:23)+'" result="n"/>'+
+  '<feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>'+
+  '</filter></defs><g filter="url(#rga'+M.key+')">'+sh+'</g><g>'+tx+'</g></svg>';
+}
+
 /* ═══════════ 地勤 · 全區配置圖 ═══════════ */
 var AC={rw:"#8a8a8a",grass:"#d7e9c2",grass2:"#eaf4dc",tw:"#e9e0c4",twL:"#b6a87e",
  bridge:"#1d6cb0",remote:"#5b9bd5",cargo:"#2f86c9",night:"#7fd3d8",fix:"#bfe3ef",
@@ -724,6 +829,11 @@ function fit(k,on){
  document.getElementById("bf"+k).classList.toggle("on",on);
  document.getElementById("bn"+k).classList.toggle("on",!on);
 }
+function sheetHTML(id,svg,cap){
+ return '<div class="fitbar"><button id="bn'+id+'" class="on" onclick="fit(\''+id+'\',false)">原尺寸</button>'+
+  '<button id="bf'+id+'" onclick="fit(\''+id+'\',true)">全圖</button><span>'+(cap||"手指左右滑")+'</span></div>'+
+  '<div class="sheet" id="sheet'+id+'"><div class="scroll">'+svg+'</div></div>';
+}
 
 function render(){
  document.getElementById("tabs").innerHTML=TABS.map(function(t){
@@ -749,15 +859,20 @@ function render(){
   return;
  }
  if(MAP[cur]){
-  h+='<section><div class="sh"><b>平面圖</b><i>照公司平面圖的方位重畫 · 左右滑動看全部</i></div>'+
-   '<div class="fitbar"><button id="bn'+cur+'" class="on" onclick="fit(\''+cur+'\',false)">原尺寸</button>'+
-   '<button id="bf'+cur+'" onclick="fit(\''+cur+'\',true)">全圖</button><span>手指左右滑</span></div>'+
-   '<div class="sheet" id="sheet'+cur+'"><div class="scroll">'+termSVG(MAP[cur])+'</div></div>'+
+  h+='<section><div class="sh"><b>出境 · 管制區平面圖</b><i>登機門那層 · 照公司平面圖的方位重畫</i></div>'+
+   sheetHTML(cur,termSVG(MAP[cur]))+
    '<div class="lg">'+Object.keys(PC).map(function(k){
      return '<span><i style="background:'+PC[k][0]+';border:1px solid '+PC[k][1]+'"></i>'+
       ({us:"我們的據點",buy:"免稅・商店",eat:"吃的",fac:"設施"}[k])+'</span>';}).join("")+'</div>'+
    '<div class="note">圓圈是登機門號碼。上排（'+MAP[cur].top.tag+'）＝'+MAP[cur].top.side+
    '，下排（'+MAP[cur].bot.tag+'）＝'+MAP[cur].bot.side+'。標籤太擠的往下疊了一層，線拉到哪個圓圈就是在那附近。</div></section>';
+ }
+ if(ARR[cur]){
+  h+='<section><div class="sh"><b>入境 · 行李提領平面圖</b><i>下機 → 證照查驗 → 行李提領 → 海關 → 接機大廳</i></div>'+
+   sheetHTML(cur+"a",arrSVG(ARR[cur]))+
+   '<div class="note">由上往下就是旅客走的順序。'+
+   (cur==="t2"?'<b style="color:#ffc53d">我們的店在 2F 行李提領區南側（C 側）</b>，北側（D 側）是采盟。':'入境免稅菸酒與提貨在行李轉盤前。')+
+   '這一層的隔間位置是依動線畫的示意圖，不是按實際比例。</div></section>';
  }
  if(FLOW[cur]){
   h+='<section><div class="sh"><b>動線</b><i>旅客怎麼走</i></div>'+flowHTML(cur)+'</section>';
