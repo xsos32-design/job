@@ -46,7 +46,7 @@ html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--m
  <div class="row" id="rf"></div>
  <div class="row" id="rc"></div>
 </div>
-<div id="stage"><div id="hint">單指轉 · 兩指縮放／平移 · 點方塊看詳細</div></div>
+<div id="stage"><div id="hint">單指轉 · 兩指縮放／平移 · 點柱子看店名</div></div>
 <div id="card"></div>
 <div class="lg" id="lg"></div>
 <div class="note">房間輪廓、位置都是桃園機場官網「機場地圖」的<b>官方向量圖資</b>，不是示意圖；高度是為了看得清楚才拉出來的，不代表實際樓高。
@@ -67,15 +67,15 @@ const FL={t2:[['B2','t2-b2','管制區外'],['1F','t2-1f','入境大廳・行李
 const H={'#fbfcfd':26,'#fff4d2':7,'#d9f3ec':7,'#f2f4f7':5,'#fde6ef':46,'#e2eefb':34,'#ffeedc':46,
          '#efe6fb':34,'#eaf6e0':20,'#fafafa':13};
 const CF={'#fde6ef':'shopping','#ffeedc':'dining','#e2eefb':'service'};
-const CAT=[['us','我們的據點','#ffc53d'],['shopping','購物・免稅','#ff4d7d'],['dining','餐飲','#ff9a3d'],
-           ['service','服務設施','#4aa8ff'],['link','通往哪裡','#00efd4'],['all','全部','#8b94a1']];
+const CAT=[['all','全部顯示','#8b94a1'],['us','我們的據點','#ffc53d'],['shopping','購物・免稅','#ff4d7d'],
+           ['dining','餐飲','#ff9a3d'],['service','服務設施','#4aa8ff'],['link','通往哪裡','#00efd4']];
 const CCL={us:['#fff4d2','#b8860b'],shopping:['#fde6ef','#c2185b'],dining:['#ffeedc','#cf7a24'],
            service:['#e2eefb','#2f6ea8'],link:['#d9f3ec','#0d8a74'],other:['#f2f4f7','#9aa5b3']};
 const LINKT={'機場電車':['機場電車（管制區內）','免費・班距 2–6 分 05:00–24:00；00:00–05:00 按月台按鈕呼叫'],
  '桃園機場捷運':['機場捷運 A13 二航廈站','往 A12 一航廈站・三站間免費'],
  '機捷方向':['機場捷運 A12 一航廈站','往 A13 二航廈站・免費']};
 const GAP=125, Hm=(f)=>H[f]||18;
-let cur='t2', curF=-1, curC='us', sel=null;
+let cur='t2', curF=-1, curC='all', sel=null;
 
 const stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -162,8 +162,8 @@ function build(term){
    const nm=r[0],ty=r[1],lx=r[2],ly=r[3],lk=!!LINKT[nm];
    const cat=lk?'link':(ty==='us'?'us':(CF2(ty)||'other'));
    const c=CCL[cat]||CCL.other;
-   const hh=lk?110:(ty==='us'?78:56);
-   const pin=new THREE.Mesh(new THREE.CylinderGeometry(lk?9:6,lk?9:6,hh,8),
+   const hh=lk?110:(ty==='us'?78:44);
+   const pin=new THREE.Mesh(new THREE.CylinderGeometry(lk?9:4.6,lk?9:4.6,hh,8),
      new THREE.MeshLambertMaterial({color:new THREE.Color(c[1]),transparent:true,opacity:.95}));
    pin.position.set(lx+ox,hh/2+28,-(ly+oz));
    pin.userData={poi:r,cat:cat,floor:i,term:term,fl:fo[0]};
