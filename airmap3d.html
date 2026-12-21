@@ -147,7 +147,7 @@ function build(term){
     for(let k=1;k<p.length;k++)sh.lineTo(p[k][0]+ox,-(p[k][1]+oz));
     try{
      const ge=new THREE.ExtrudeGeometry(sh,{depth:hgt,bevelEnabled:false,curveSegments:1});
-     ge.rotateX(-Math.PI/2); ge.translate(0,hgt,0);
+     ge.rotateX(-Math.PI/2);
      geos.push(ge);
     }catch(e){}
    });
@@ -175,17 +175,17 @@ function build(term){
    const nm=r[0],ty=r[1],lx=r[2],ly=r[3],lk=!!LINKT[nm];
    const cat=lk?'link':(ty==='us'?'us':(CF2(ty)||'other'));
    const c=CCL[cat]||CCL.other;
-   const hh=lk?96:(ty==='us'?64:17);
-   const rr=lk?8:(ty==='us'?6:4.4);
    const base=lk?7:(TOP[cat]||28);
+   const hh=base+(lk?96:(ty==='us'?64:17));
+   const rr=lk?7:(ty==='us'?5.4:3.4);
    const pin=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,hh,10),
      new THREE.MeshLambertMaterial({color:new THREE.Color(c[1]),transparent:true,opacity:1}));
-   pin.position.set(lx+ox,base+hh/2,-(ly+oz));
+   pin.position.set(lx+ox,hh/2,-(ly+oz));
    pin.userData={poi:r,cat:cat,floor:i,term:term,fl:fo[0]};
    g.add(pin); picks.push(pin);
    if(cat==='us'||cat==='link'){
     const sp=sprite(lk?LINKT[nm][0]:nm,c[1],0.30);
-    sp.position.set(lx+ox,base+hh+34,-(ly+oz)); sp.userData.cat=cat; g.add(sp); labels.push(sp);
+    sp.position.set(lx+ox,hh+34,-(ly+oz)); sp.userData.cat=cat; g.add(sp); labels.push(sp);
    }
   });
   root.add(g); floors.push(g);
