@@ -50,7 +50,7 @@ html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--m
 <div id="card"></div>
 <div class="lg" id="lg"></div>
 <div class="note">房間輪廓、位置都是桃園機場官網「機場地圖」的<b>官方向量圖資</b>，不是示意圖；高度是為了看得清楚才拉出來的，不代表實際樓高。
-<b>粉＝購物免稅、橘＝餐飲、藍＝服務設施、金＝我們的據點</b>，平的那層是走道與大廳。
+<b>綠＝通道與大廳、粉＝購物免稅、橘＝餐飲、藍＝服務設施、紫＝貴賓室、金＝我們的據點、深灰＝管制區外</b>。
 上排是 D／A 區（北側），下排是 C／B 區（南側），每一層同一個比例與方位。平面圖版在<a href="airmap.html" style="color:var(--gold)">機場位置圖</a>。</div>
 <div id="err"></div>
 <script src="plan-t2.js"></script><script src="plan-t1.js"></script><script src="lab.js"></script>
@@ -64,29 +64,36 @@ const FL={t2:[['B2','t2-b2','管制區外'],['1F','t2-1f','入境大廳・行李
               ['3F','t2-3f','出境報到・管制區免稅'],['4F','t2-4f','4 樓美食街'],['5F','t2-5f','休息區・美食']],
           t1:[['B1','t1-b1','美食街・機捷 A12'],['1F','t1-1f','出境報到・入境大廳'],['2F','t1-2f','入境走廊・YP／YQ 香化'],
               ['3F','t1-3f','出境管制區'],['4F','t1-4f','貴賓室']]};
-const H={'#fbfcfd':26,'#fff4d2':7,'#d9f3ec':7,'#f2f4f7':5,'#fde6ef':46,'#e2eefb':34,'#ffeedc':46,
-         '#efe6fb':34,'#eaf6e0':20,'#fafafa':13};
+// SVG 底色 → [3D 顏色, 高度, 類別]
+const P={'#fde6ef':['#ff4d7d',48,'shopping'],'#ffeedc':['#ff9a3d',48,'dining'],
+         '#e2eefb':['#3f9bff',36,'service'],'#efe6fb':['#a98ae0',36,'lounge'],
+         '#eaf6e0':['#8fd96a',24,'rest'],'#fbfcfd':['#9fb0c0',28,'room'],
+         '#fafafa':['#5a6a7d',14,'closed'],
+         '#fff4d2':['#2f9361',7,'way'],'#d9f3ec':['#2f9361',7,'way'],
+         '#f2f4f7':['#4b5c6e',5,'out']};
+const H=(f)=>(P[f]?P[f][1]:20);
 const CF={'#fde6ef':'shopping','#ffeedc':'dining','#e2eefb':'service'};
+const TOP={shopping:48,dining:48,service:36,lounge:36,rest:24,room:28,us:28,link:7,other:28};
 const CAT=[['all','全部顯示','#8b94a1'],['us','我們的據點','#ffc53d'],['shopping','購物・免稅','#ff4d7d'],
            ['dining','餐飲','#ff9a3d'],['service','服務設施','#4aa8ff'],['link','通往哪裡','#00efd4']];
-const CCL={us:['#fff4d2','#b8860b'],shopping:['#fde6ef','#c2185b'],dining:['#ffeedc','#cf7a24'],
-           service:['#e2eefb','#2f6ea8'],link:['#d9f3ec','#0d8a74'],other:['#f2f4f7','#9aa5b3']};
+const CCL={us:['#fff4d2','#ffc53d'],shopping:['#fde6ef','#ff2e6e'],dining:['#ffeedc','#ff8a1e'],
+           service:['#e2eefb','#2f8fff'],link:['#d9f3ec','#00efd4'],other:['#f2f4f7','#8899aa']};
 const LINKT={'機場電車':['機場電車（管制區內）','免費・班距 2–6 分 05:00–24:00；00:00–05:00 按月台按鈕呼叫'],
  '桃園機場捷運':['機場捷運 A13 二航廈站','往 A12 一航廈站・三站間免費'],
  '機捷方向':['機場捷運 A12 一航廈站','往 A13 二航廈站・免費']};
-const GAP=125, Hm=(f)=>H[f]||18;
+const GAP=125, Hm=(f)=>H(f);
 let cur='t2', curF=-1, curC='all', sel=null;
 
 const stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 stage.appendChild(renderer.domElement);
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0a0e15);
-scene.fog=new THREE.Fog(0x0a0e15,2600,6200);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x070b11);
+scene.fog=new THREE.Fog(0x070b11,2600,6200);
 const camera=new THREE.PerspectiveCamera(42,1,1,12000);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true; controls.dampingFactor=.08; controls.maxPolarAngle=Math.PI*0.495;
-scene.add(new THREE.HemisphereLight(0xdfe9ff,0x0c121c,1.55));
+scene.add(new THREE.HemisphereLight(0xe8f1ff,0x121a24,1.25));
 const dir=new THREE.DirectionalLight(0xffffff,1.25); dir.position.set(900,1800,700); scene.add(dir);
 const dir2=new THREE.DirectionalLight(0x9fd8ff,.45); dir2.position.set(-900,700,-800); scene.add(dir2);
 
@@ -148,9 +155,15 @@ function build(term){
    const merged=mergeGeometries(geos,false); geos.forEach(x=>x.dispose());
    if(!merged)return;
    merged.computeVertexNormals();
-   const mat=new THREE.MeshLambertMaterial({color:new THREE.Color(gr.fill),transparent:true,opacity:1});
+   const col=(P[gr.fill]?P[gr.fill][0]:'#8d9aa8');
+   const mat=new THREE.MeshLambertMaterial({color:new THREE.Color(col),transparent:true,opacity:1});
    const mesh=new THREE.Mesh(merged,mat); mesh.userData.cat=cat;
    g.add(mesh); (byCat[cat]=byCat[cat]||[]).push(mesh);
+   if(hgt>=24){
+    const eg=new THREE.EdgesGeometry(merged,28);
+    const ln=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:0x0a1018,transparent:true,opacity:.85}));
+    ln.userData.cat=cat; ln.userData.edge=true; g.add(ln); (byCat[cat]=byCat[cat]||[]).push(ln);
+   }
   });
   g.userData.byCat=byCat;
   // 樓層牌
@@ -162,15 +175,17 @@ function build(term){
    const nm=r[0],ty=r[1],lx=r[2],ly=r[3],lk=!!LINKT[nm];
    const cat=lk?'link':(ty==='us'?'us':(CF2(ty)||'other'));
    const c=CCL[cat]||CCL.other;
-   const hh=lk?110:(ty==='us'?78:44);
-   const pin=new THREE.Mesh(new THREE.CylinderGeometry(lk?9:4.6,lk?9:4.6,hh,8),
-     new THREE.MeshLambertMaterial({color:new THREE.Color(c[1]),transparent:true,opacity:.95}));
-   pin.position.set(lx+ox,hh/2+28,-(ly+oz));
+   const hh=lk?96:(ty==='us'?64:17);
+   const rr=lk?8:(ty==='us'?6:4.4);
+   const base=lk?7:(TOP[cat]||28);
+   const pin=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,hh,10),
+     new THREE.MeshLambertMaterial({color:new THREE.Color(c[1]),transparent:true,opacity:1}));
+   pin.position.set(lx+ox,base+hh/2,-(ly+oz));
    pin.userData={poi:r,cat:cat,floor:i,term:term,fl:fo[0]};
    g.add(pin); picks.push(pin);
    if(cat==='us'||cat==='link'){
     const sp=sprite(lk?LINKT[nm][0]:nm,c[1],0.30);
-    sp.position.set(lx+ox,hh+56,-(ly+oz)); sp.userData.cat=cat; g.add(sp); labels.push(sp);
+    sp.position.set(lx+ox,base+hh+34,-(ly+oz)); sp.userData.cat=cat; g.add(sp); labels.push(sp);
    }
   });
   root.add(g); floors.push(g);
@@ -269,8 +284,8 @@ function chips(){
  document.getElementById('rf').innerHTML='<button data-f="-1" class="'+(curF<0?'on':'')+'" style="'+(curF<0?'background:#8b94a1;border-color:#8b94a1':'')+'">全部樓層</button>'+
   FL[cur].map((f,i)=>'<button data-f="'+i+'" class="'+(curF===i?'on':'')+'" style="'+(curF===i?'background:#8b94a1;border-color:#8b94a1':'')+'">'+f[0]+'</button>').join('');
  document.getElementById('rc').innerHTML=CAT.map(c=>'<button data-c="'+c[0]+'" class="'+(c[0]===curC?'on':'')+'" style="'+(c[0]===curC?'background:'+c[2]+';border-color:'+c[2]:'')+'">'+c[1]+'</button>').join('');
- document.getElementById('lg').innerHTML=[['#fde6ef','購物・免稅'],['#ffeedc','餐飲'],['#e2eefb','服務設施'],
-  ['#fff4d2','我們的據點'],['#d9f3ec','入境／電車'],['#f2f4f7','管制區外']]
+ document.getElementById('lg').innerHTML=[['#ff4d7d','購物・免稅'],['#ff9a3d','餐飲'],['#3f9bff','服務設施'],
+  ['#ffc53d','我們的據點'],['#2f9361','通道・大廳'],['#4b5c6e','管制區外'],['#a98ae0','貴賓室'],['#9fb0c0','一般房間']]
   .map(a=>'<span><i style="background:'+a[0]+'"></i>'+a[1]+'</span>').join('');
 }
 document.getElementById('rt').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.t;curF=-1;chips();build(cur);};
