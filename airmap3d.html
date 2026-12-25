@@ -91,7 +91,7 @@ const CAT=[['all','全部顯示','#8b94a1'],['us','我們的據點','#ffc53d'],[
            ['dining','餐飲','#ff9a3d'],['service','服務設施','#4aa8ff'],['link','通往哪裡','#00efd4']];
 const PINC={us:'#ffc53d',shopping:'#ff2e6e',dining:'#ff8a1e',service:'#2f8fff',link:'#00efd4',other:'#8899aa'};
 const CN={us:'我們的據點',shopping:'購物・免稅',dining:'餐飲',service:'服務設施',link:'交通轉乘',other:'其他'};
-const LINKT={'機場電車':['機場電車（管制區內）','免費・班距 2–6 分 05:00–24:00；00:00–05:00 按月台按鈕呼叫'],
+const LINKT={"步行通往第二航廈 D1":["步行通往第二航廈 D1（管制區內）","走道直接相連，走到底就是對面航廈；2F、3F 都通"],"步行通往第二航廈 C1":["步行通往第二航廈 C1（管制區內）","走道直接相連，走到底就是對面航廈；2F、3F 都通"],"步行通往第一航廈 A9":["步行通往第一航廈 A9（管制區內）","走道直接相連，走到底就是對面航廈；2F、3F 都通"],"步行通往第一航廈 B9":["步行通往第一航廈 B9（管制區內）","走道直接相連，走到底就是對面航廈；2F、3F 都通"],'機場電車':['機場電車（管制區內）','免費・班距 2–6 分 05:00–24:00；00:00–05:00 按月台按鈕呼叫'],
  '桃園機場捷運':['機場捷運 A13 二航廈站','往 A12 一航廈站・三站間免費'],
  '機捷方向':['機場捷運 A12 一航廈站','往 A13 二航廈站・免費']};
 const GAP=125;
@@ -196,8 +196,8 @@ function build(term){
    const pin=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,hh,10),new THREE.MeshLambertMaterial({color:new THREE.Color(PINC[cat])}));
    pin.position.set(x,hh/2,z); pin.userData.cat=cat; pin.userData.pin=true; g.add(pin);
    const pri=cat==='us'?97:(cat==='link'?93:(10+Math.min(20,r[4].length*4)+(cat==='other'?0:5)));
-   const t=(lk?LINKT[nm][0]:nm)+(r[4].length>1?' ×'+r[4].length:'');
-   const lo=mkLab(t.length>16?t.slice(0,15)+'…':t,cat,x,fy+hh+4,z,pri,i,cat,{poi:r,cat,term,fl:fo[0]}); lo.below=(cat==='us'&&z<0);
+   const t=(lk?LINKT[nm][0].replace(/^步行通往第(.)航廈 (\w+).*/,'步行→$1航 $2'):nm)+(r[4].length>1?' ×'+r[4].length:'');
+   const lo=mkLab(t.length>16?t.slice(0,15)+'…':t,cat,x,fy+hh+4,z,pri,i,cat,{poi:r,cat,term,fl:fo[0]}); lo.below=((cat==='us'||cat==='link')&&z<0);
   });
   root.add(g); floors.push(g);
  });
@@ -272,10 +272,10 @@ function layout(){
   _v.copy(o.pos).project(camera);
   if(_v.z>1||_v.x<-1.05||_v.x>1.05||_v.y<-1.05||_v.y>1.05)continue;
   const sx=(_v.x+1)/2*W, sy=(1-_v.y)/2*H;
-  const x=sx-o.w/2;
+  let x=sx-o.w/2; if(o.cat==='link'&&sx>0&&sx<W)x=Math.max(4,Math.min(W-o.w-4,x));
   let ys;
   if(o.kind==='zone'||o.kind==='gate'||o.kind==='flag')ys=[sy-o.h/2];
-  else if(o.cat==='us'){const st=o.h+3;ys=o.below?[sy+14,sy+14+st,sy+14+2*st,sy+14+3*st,sy-o.h-3]:[sy-o.h-3,sy-o.h-3-st,sy-o.h-3-2*st,sy-o.h-3-3*st,sy+12];}
+  else if(o.cat==='us'||o.cat==='link'){const st=o.h+3;ys=o.below?[sy+14,sy+14+st,sy+14+2*st,sy+14+3*st,sy-o.h-3]:[sy-o.h-3,sy-o.h-3-st,sy-o.h-3-2*st,sy-o.h-3-3*st,sy+12];}
   else ys=[sy-o.h-3,sy+8];
   if(x<-o.w*0.5||x>W-o.w*0.5)continue;
   let y=null;
