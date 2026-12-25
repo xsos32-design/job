@@ -65,7 +65,7 @@ html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--m
 <div id="stage"><div id="labs"></div><div id="ctl"><button id="bUp" aria-label="上一層">▲</button><button id="bDn" aria-label="下一層">▼</button><button id="bRe" aria-label="回正">⟲</button></div><div id="hint">放大看更多店名 · 點名字看詳細</div></div>
 <div id="card"></div>
 <div class="lg" id="lg"></div>
-<div class="note"><b>怎麼看：</b>①上面先選<b>樓層</b>（預設 3F 出境管制區）②白底黑字是<b>登機門</b>，上排 D／A 區在北、下排 C／B 區在南 ③<b>放大</b>會出現更多店名，<b>點名字</b>看分類與最近的登機門 ④想看樓層怎麼疊，點「全部樓層」。<br><b>綠＝通道與大廳、粉＝購物免稅、橘＝餐飲、藍＝服務設施、紫＝貴賓室、金＝我們的據點、青＝電車／機捷</b>。輪廓與位置是桃園機場官網的官方向量圖資；高度是為了看清楚拉出來的，不是實際樓高。平面圖版在<a href="airmap.html" style="color:var(--gold)">機場位置圖</a>。</div>
+<div class="note"><b>怎麼看：</b>①上面先選<b>樓層</b>（預設 3F 出境管制區）②白底黑字是<b>登機門</b>，上排 D／A 區在北、下排 C／B 區在南 ③<b>放大</b>會出現更多店名，<b>點名字</b>看分類與最近的登機門 ④想看樓層怎麼疊，點「全部樓層」。<br><b>綠＝通道與大廳、粉＝購物免稅、橘＝餐飲、藍＝服務設施、紫＝貴賓室、金＝我們的據點、青＝電車／機捷</b>。輪廓與位置是桃園機場新版室內地圖的官方圖資（2026/12/14 更新）；高度是為了看清楚拉出來的，不是實際樓高。平面圖版在<a href="airmap.html" style="color:var(--gold)">機場位置圖</a>。</div>
 <div id="err"></div>
 <script src="plan-t2.js"></script><script src="plan-t1.js"></script><script src="lab.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
@@ -132,7 +132,7 @@ function gatesOf(svg){
  while((m=re.exec(svg)))out[m[3]]=[+m[1],+m[2]];
  return out;
 }
-function dims(svg){const m=svg.match(/viewBox="0 0 (\d+) (\d+)"/);return m?[+m[1],+m[2]]:[1755,1013];}
+function dims(svg){const m=svg.match(/data-w="(\d+)" data-h="(\d+)"/);return m?[+m[1],+m[2]]:[1755,1013];}
 
 function mkLab(text,cls,x,y,z,pri,floor,cat,data){
  const el=document.createElement('div'); el.className='lb '+cls; el.textContent=text; el.style.display='none';
